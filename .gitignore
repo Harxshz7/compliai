@@ -1,0 +1,280 @@
+# ==============================================================================
+# CompliAI — root .gitignore
+# Lockfiles (package-lock.json, pnpm-lock.yaml, yarn.lock, uv.lock, poetry.lock,
+# mvnw/.mvn, go.sum) are intentionally NOT ignored — commit them.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Environment & secrets
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.local
+secrets/
+.secrets/
+auth.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.tfvars
+*.tfvars.json
+*.crt
+*.cer
+*.der
+id_rsa
+id_rsa.pub
+
+# ------------------------------------------------------------------------------
+# Operating system
+# ------------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.AppleDouble
+.LSOverride
+Icon?
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ------------------------------------------------------------------------------
+# Editors & IDEs
+# ------------------------------------------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+.history/
+.fleet/
+.zed/
+*.swp
+*.swo
+*.sw?
+*~
+*.orig
+*.rej
+*.bak
+
+# ------------------------------------------------------------------------------
+# Local dev tooling
+# ------------------------------------------------------------------------------
+.direnv/
+.null/
+pip-wheel-metadata/
+
+# ------------------------------------------------------------------------------
+# Node.js / JavaScript / TypeScript
+# ------------------------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+.npm/
+.yarn/cache
+.yarn/unplugged
+.yarn/install-state.gz
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+pnpm-error.log*
+.node_repl_history
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+.nest/
+.serverless/
+.turbo/
+.nx/
+.vite/
+.tmp/
+tmp/
+.cache/
+
+# ------------------------------------------------------------------------------
+# Next.js / React (build output, framework caches)
+# ------------------------------------------------------------------------------
+.next/
+out/
+build/
+dist/
+.swc/
+next-env.d.ts
+.vercel/
+*.lcov
+
+# ------------------------------------------------------------------------------
+# Python / FastAPI AI services
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+.python-version
+.uv/
+.uv-cache/
+.eggs/
+*.egg
+*.egg-info/
+*.whl
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+.ruff_cache/
+.pytype/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.cover
+.ipynb_checkpoints/
+.sage.py
+
+# ------------------------------------------------------------------------------
+# AI / ML artifacts (weights, embeddings, vector stores)
+# ------------------------------------------------------------------------------
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.h5
+*.pkl
+*.joblib
+*.faiss
+*.npy
+*.npz
+wandb/
+mlruns/
+mlartifacts/
+lightning_logs/
+.keras/
+.ollama/
+chroma/
+chromadb/
+qdrant_storage/
+weaviate_data/
+milvus_data/
+.vectorstore/
+
+# ------------------------------------------------------------------------------
+# Java / Maven / JVM (Spring Boot API)
+# ------------------------------------------------------------------------------
+target/
+*.class
+*.war
+*.ear
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# ------------------------------------------------------------------------------
+# Logs
+# ------------------------------------------------------------------------------
+logs/
+log/
+*.log
+!.gitkeep
+
+# ------------------------------------------------------------------------------
+# Testing & coverage
+# ------------------------------------------------------------------------------
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+.playwright-cli/
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+.jest-cache/
+allure-results/
+allure-report/
+
+# ------------------------------------------------------------------------------
+# Databases, dumps & local storage
+# ------------------------------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+*.db
+*.db-journal
+*.dump
+*.sql.gz
+backups/
+pgdata/
+.postgres/
+redis-data/
+dump.rdb
+appendonly.aof
+minio-data/
+uploads/
+public/uploads/
+storage/
+media/
+
+# ------------------------------------------------------------------------------
+# Docker
+# ------------------------------------------------------------------------------
+.docker/
+docker-compose.*.local.yml
+*.pid
+*.pid.lock
+*.seed
+
+# ------------------------------------------------------------------------------
+# Cloud / deployment (AWS, Serverless, CDK, Terraform)
+# ------------------------------------------------------------------------------
+.aws/
+.aws-sam/
+cdk.out/
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# ------------------------------------------------------------------------------
+# AI coding agents (local state, caches and history only —
+# rules files such as .cursorrules, AGENTS.md and CLAUDE.md stay committed)
+# ------------------------------------------------------------------------------
+.freebuff/
+.cursor/
+.windsurf/
+.codeium/
+.continue/
+.claude/settings.local.json
+.codex/
+.gemini/
+.copilot/
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache.v*/
+.aider*.log
