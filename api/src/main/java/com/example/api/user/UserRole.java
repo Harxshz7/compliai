@@ -9,13 +9,17 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.example.api.security.TenantContext;
 
 /**
  * Grants a role to a user within a tenant.
  */
 @Entity
 @Table(name = "user_roles")
+@Filter(name = TenantContext.FILTER_NAME, condition = "tenant_id = :tenantId")
 public class UserRole {
 
     @EmbeddedId

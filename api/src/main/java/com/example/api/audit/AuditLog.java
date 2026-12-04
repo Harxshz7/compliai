@@ -11,9 +11,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
+
+import com.example.api.security.TenantContext;
 
 /**
  * Append-only audit trail. The database rejects UPDATE and DELETE on
@@ -21,6 +24,7 @@ import org.hibernate.type.SqlTypes;
  */
 @Entity
 @Table(name = "audit_logs")
+@Filter(name = TenantContext.FILTER_NAME, condition = "tenant_id = :tenantId")
 public class AuditLog {
 
     @Id

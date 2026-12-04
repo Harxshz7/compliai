@@ -11,4 +11,10 @@ public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
     List<AppUser> findByTenantId(UUID tenantId);
 
     Optional<AppUser> findByTenantIdAndEmail(UUID tenantId, String email);
+
+    /**
+     * Login lookup. Emails are globally unique (see V2), so this is only
+     * unambiguous outside a tenant context, which is where login runs.
+     */
+    Optional<AppUser> findByEmailIgnoreCase(String email);
 }

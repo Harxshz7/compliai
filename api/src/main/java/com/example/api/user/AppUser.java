@@ -11,13 +11,25 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.ParamDef;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.example.api.security.TenantContext;
 
 /**
  * A user belongs to exactly one tenant; the table name is {@code users}.
+ * <p>
+ * This entity also declares the tenant filter used by every tenant-scoped
+ * entity; the filter is enabled per transaction by
+ * {@code TenantAwareJpaTransactionManager}.
  */
 @Entity
 @Table(name = "users")
+@FilterDef(name = TenantContext.FILTER_NAME, defaultCondition = "tenant_id = :tenantId",
+        parameters = @ParamDef(name = "tenantId", type = UUID.class))
+@Filter(name = TenantContext.FILTER_NAME, condition = "tenant_id = :tenantId")
 public class AppUser {
 
     @Id
@@ -35,6 +47,9 @@ public class AppUser {
 
     @Column(nullable = false)
     private String status = "ACTIVE";
+
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -82,6 +97,14 @@ public class AppUser {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public Instant getCreatedAt() {

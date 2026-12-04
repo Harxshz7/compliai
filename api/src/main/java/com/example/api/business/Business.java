@@ -11,13 +11,17 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.example.api.security.TenantContext;
 
 /**
  * A business registered by a tenant.
  */
 @Entity
 @Table(name = "businesses")
+@Filter(name = TenantContext.FILTER_NAME, condition = "tenant_id = :tenantId")
 public class Business {
 
     @Id

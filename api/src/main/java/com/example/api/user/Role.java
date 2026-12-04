@@ -11,7 +11,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Filter;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.example.api.security.TenantContext;
 
 /**
  * A role either belongs to a tenant or, when {@link #tenantId} is {@code null},
@@ -19,6 +22,7 @@ import org.hibernate.annotations.UpdateTimestamp;
  */
 @Entity
 @Table(name = "roles")
+@Filter(name = TenantContext.FILTER_NAME, condition = "(tenant_id = :tenantId or tenant_id is null)")
 public class Role {
 
     @Id
