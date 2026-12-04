@@ -17,4 +17,6 @@ public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
      * unambiguous outside a tenant context, which is where login runs.
      */
     Optional<AppUser> findByEmailIgnoreCase(String email);
+
+    Optional<AppUser> findByIdAndTenantId(UUID id, UUID tenantId);
 }
