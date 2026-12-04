@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import com.example.api.tenant.TenantScopedRepository;
 
-public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
+public interface AppUserRepository extends TenantScopedRepository<AppUser> {
 
     List<AppUser> findByTenantId(UUID tenantId);
 

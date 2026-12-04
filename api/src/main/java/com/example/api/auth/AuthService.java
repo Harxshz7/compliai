@@ -10,7 +10,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.api.auth.dto.LoginRequest;
@@ -44,6 +47,8 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    /** Commits revocation even though the surrounding refresh request fails. */
+    private final TransactionTemplate revokeAllTemplate;
     /** Verified against when the email is unknown, to keep timing uniform. */
     private final String dummyHash;
 
@@ -53,7 +58,8 @@ public class AuthService {
             UserRoleRepository userRoleRepository,
             RefreshTokenRepository refreshTokenRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            JwtService jwtService,
+            PlatformTransactionManager transactionManager) {
         this.tenantRepository = tenantRepository;
         this.appUserRepository = appUserRepository;
         this.roleRepository = roleRepository;
@@ -62,6 +68,8 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.dummyHash = passwordEncoder.encode("not-a-real-password");
+        this.revokeAllTemplate = new TransactionTemplate(transactionManager);
+        this.revokeAllTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     @Transactional
@@ -124,14 +132,17 @@ public class AuthService {
 
         Instant now = Instant.now();
         if (stored.getRevokedAt() != null) {
-            refreshTokenRepository.revokeAllForUser(stored.getUserId(), now);
+            // Commit the revocation before failing: throwing from this
+            // transaction would otherwise roll it back.
+            revokeAllTemplate.executeWithoutResult(status ->
+                    refreshTokenRepository.revokeAllForUser(stored.getUserId(), now));
             throw invalidRefreshToken();
         }
         if (!stored.getExpiresAt().isAfter(now)) {
             throw invalidRefreshToken();
         }
 
-        AppUser user = appUserRepository.findById(stored.getUserId())
+        AppUser user = appUserRepository.findByIdAndTenantId(stored.getUserId(), stored.getTenantId())
                 .orElseThrow(AuthService::invalidRefreshToken);
         if (!ACTIVE.equals(user.getStatus())) {
             throw invalidRefreshToken();

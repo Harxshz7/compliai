@@ -3,9 +3,9 @@ package com.example.api.business;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import com.example.api.tenant.TenantScopedRepository;
 
-public interface BusinessRepository extends JpaRepository<Business, UUID> {
+public interface BusinessRepository extends TenantScopedRepository<Business> {
 
     List<Business> findByTenantId(UUID tenantId);
 }

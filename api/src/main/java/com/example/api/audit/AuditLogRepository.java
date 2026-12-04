@@ -3,9 +3,9 @@ package com.example.api.audit;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import com.example.api.tenant.TenantScopedRepository;
 
-public interface AuditLogRepository extends JpaRepository<AuditLog, UUID> {
+public interface AuditLogRepository extends TenantScopedRepository<AuditLog> {
 
     List<AuditLog> findByTenantIdOrderByCreatedAtDesc(UUID tenantId);
 }
