@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.NoRepositoryBean;
 
 import com.example.api.security.TenantContext;
 
@@ -15,6 +16,7 @@ import com.example.api.security.TenantContext;
  * the tenant predicate explicitly. That keeps by-id access from leaking across
  * tenants.
  */
+@NoRepositoryBean
 public interface TenantScopedRepository<T> extends JpaRepository<T, UUID> {
 
     @Override

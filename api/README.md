@@ -52,9 +52,56 @@ make up
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/app` | JDBC URL |
 | `SPRING_DATASOURCE_USERNAME` | `postgres` | Database user |
 | `SPRING_DATASOURCE_PASSWORD` | `postgres` | Database password |
+| `JWT_SECRET` | dev-only value | HS256 key, at least 32 bytes. Set outside dev |
+| `JWT_ACCESS_TTL` | `PT15M` | Access-token lifetime |
+| `JWT_REFRESH_TTL` | `P7D` | Refresh-token lifetime |
+| `AUTH_RATE_LIMIT_MAX_REQUESTS` | `20` | `/auth/*` requests per client per window |
+| `AUTH_RATE_LIMIT_WINDOW` | `PT1M` | Rate-limit window |
 
 Additional Spring settings can be supplied as `SPRING_*` environment variables,
 for example `SPRING_PROFILES_ACTIVE=prod`.
+
+## Authentication
+
+Stateless JWT auth. Except for `POST /auth/register`, `POST /auth/login`,
+`POST /auth/refresh` and `GET /health`, every request needs
+`Authorization: Bearer <access-token>`.
+
+| Method | Path            | Notes                                                        |
+| ------ | --------------- | ------------------------------------------------------------ |
+| POST   | `/auth/register` | Creates a tenant and its first user, granted `BUSINESS_OWNER` |
+| POST   | `/auth/login`    | Email + password, returns an access and refresh token        |
+| POST   | `/auth/refresh`  | Rotates the refresh token and returns a new pair             |
+| POST   | `/auth/logout`   | Revokes the supplied refresh token (204)                     |
+| GET    | `/me`            | Current user, tenant and roles                               |
+
+- Access tokens live 15 minutes, refresh tokens 7 days.
+- Refresh tokens are opaque random values stored as SHA-256 hashes. Every
+  refresh revokes the presented token; replaying a revoked token is treated as
+  theft and revokes all of that user's sessions.
+- Passwords are hashed with Argon2.
+- Role checks use `@PreAuthorize` (`ROLE_BUSINESS_OWNER`, `ROLE_COMPLIANCE_MANAGER`,
+  `ROLE_OFFICER`, `ROLE_DEPT_HEAD`, `ROLE_ADMIN`).
+- `/auth/*` is rate limited per client address.
+
+### Tenant isolation
+
+`JwtAuthenticationFilter` puts the token's tenant in `TenantContext` for the
+request. `TenantAwareJpaTransactionManager` enables the Hibernate
+`tenantFilter` on every transaction, so repository queries only see that
+tenant's rows. Because Hibernate does not apply filters to by-id loads,
+`TenantScopedRepository.findById` also requires a tenant context and adds the
+predicate explicitly.
+
+## Tests
+
+```bash
+mvn test
+```
+
+The integration tests boot the app against PostgreSQL 16 via Testcontainers.
+When no Docker daemon is available they start an embedded PostgreSQL instead
+and run the same assertions.
 
 ## Database and migrations
 
