@@ -18,8 +18,8 @@ public interface UserRoleRepository extends JpaRepository<UserRole, UserRoleId> 
      * the lookup is safe even when it runs outside a tenant context (login).
      */
     @Query("""
-            select r.code from UserRole ur join Role r on r.id = ur.id.roleId
-            where ur.id.userId = :userId and ur.tenantId = :tenantId
+            select r.code from UserRole ur, Role r
+            where ur.id.userId = :userId and ur.tenantId = :tenantId and r.id = ur.id.roleId
             """)
     List<String> findRoleCodes(@Param("userId") UUID userId, @Param("tenantId") UUID tenantId);
 }
