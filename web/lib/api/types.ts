@@ -14,6 +14,17 @@ export type TokenResponse = {
   user: User;
 };
 
+export type Business = {
+  id: string;
+  name: string;
+  legalType: string | null;
+  sector: string | null;
+  employeeCount: number | null;
+  state: string | null;
+  district: string | null;
+  createdAt: string;
+};
+
 export type LoginInput = {
   email: string;
   password: string;

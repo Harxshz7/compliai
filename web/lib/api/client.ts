@@ -1,4 +1,5 @@
 import type {
+  Business,
   LoginInput,
   RegisterInput,
   TokenResponse,
@@ -203,6 +204,10 @@ export const authApi = {
 
   me(): Promise<User> {
     return apiFetch<User>("/me");
+  },
+
+  list(): Promise<Business[]> {
+    return apiFetch<Business[]>("/businesses");
   },
 
   /** Best effort: the caller always clears local tokens afterwards. */

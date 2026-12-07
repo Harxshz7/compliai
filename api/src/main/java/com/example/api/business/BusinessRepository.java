@@ -8,4 +8,6 @@ import com.example.api.tenant.TenantScopedRepository;
 public interface BusinessRepository extends TenantScopedRepository<Business> {
 
     List<Business> findByTenantId(UUID tenantId);
+
+    List<Business> findByTenantIdOrderByNameAsc(UUID tenantId);
 }
