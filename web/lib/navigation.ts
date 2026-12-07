@@ -1,0 +1,63 @@
+import {
+  Building2,
+  FileBarChart,
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  type LucideIcon,
+} from "lucide-react";
+
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Roles allowed to see and open the section; null means every role. */
+  roles: string[] | null;
+};
+
+export const NAV_ITEMS: NavItem[] = [
+  {
+    href: "/dashboard",
+    label: "Overview",
+    icon: LayoutDashboard,
+    roles: null,
+  },
+  {
+    href: "/dashboard/businesses",
+    label: "Businesses",
+    icon: Building2,
+    roles: ["BUSINESS_OWNER", "ADMIN"],
+  },
+  {
+    href: "/dashboard/compliance",
+    label: "Compliance",
+    icon: ShieldCheck,
+    roles: ["COMPLIANCE_MANAGER", "ADMIN"],
+  },
+  {
+    href: "/dashboard/reports",
+    label: "Reports",
+    icon: FileBarChart,
+    roles: ["OFFICER", "DEPT_HEAD", "ADMIN"],
+  },
+  {
+    href: "/dashboard/settings",
+    label: "Settings",
+    icon: Settings,
+    roles: ["ADMIN"],
+  },
+];
+
+export function visibleNavItems(roles: string[]): NavItem[] {
+  return NAV_ITEMS.filter(
+    (item) => item.roles === null || item.roles.some((role) => roles.includes(role)),
+  );
+}
+
+export function roleLabel(role: string): string {
+  return role
+    .toLowerCase()
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}

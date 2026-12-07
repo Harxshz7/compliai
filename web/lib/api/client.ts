@@ -1,0 +1,223 @@
+import type {
+  LoginInput,
+  RegisterInput,
+  TokenResponse,
+  User,
+} from "@/lib/api/types";
+import {
+  ACCESS_TOKEN_COOKIE,
+  REFRESH_TOKEN_COOKIE,
+  clearTokens,
+  readCookie,
+  storeTokens,
+} from "@/lib/auth/cookies";
+
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"
+).replace(/\/+$/, "");
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly fields?: Record<string, string>;
+
+  constructor(status: number, message: string, fields?: Record<string, string>) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.fields = fields;
+  }
+}
+
+type ApiFetchOptions = {
+  /** Send the access token and refresh on 401. Off for login/register. */
+  auth?: boolean;
+  /** Set to false while retrying, so a failed refresh cannot loop. */
+  retryOnUnauthorized?: boolean;
+};
+
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+  options: ApiFetchOptions = {},
+): Promise<T> {
+  const { auth = true, retryOnUnauthorized = true } = options;
+
+  const headers = new Headers(init.headers);
+  if (init.body !== undefined && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (auth) {
+    const accessToken = readCookie(ACCESS_TOKEN_COOKIE);
+    if (accessToken) {
+      headers.set("Authorization", `Bearer ${accessToken}`);
+    }
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "Cannot reach the API. Is it running?");
+  }
+
+  if (response.status === 401 && auth && retryOnUnauthorized) {
+    if (await refreshAccessToken()) {
+      return apiFetch<T>(path, init, { auth, retryOnUnauthorized: false });
+    }
+    clearTokens();
+    throw new ApiError(
+      401,
+      "Your session has expired. Please sign in again.",
+    );
+  }
+
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+let refreshInFlight: Promise<boolean> | null = null;
+
+/**
+ * Exchanges the stored refresh token for a new pair. Concurrent callers share
+ * one request, so rotation is never attempted twice in parallel (the API
+ * treats refresh-token reuse as theft).
+ */
+export function refreshAccessToken(): Promise<boolean> {
+  if (!refreshInFlight) {
+    refreshInFlight = performRefresh().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
+async function performRefresh(): Promise<boolean> {
+  const refreshToken = readCookie(REFRESH_TOKEN_COOKIE);
+  if (!refreshToken) {
+    return false;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      return false;
+    }
+    const tokens = (await response.json()) as TokenResponse;
+    storeTokens(tokens);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    body = undefined;
+  }
+
+  const fields =
+    isRecord(body) && isRecord(body.fields)
+      ? (body.fields as Record<string, string>)
+      : undefined;
+
+  const message =
+    isRecord(body) && typeof body.message === "string" && body.message
+      ? body.message
+      : defaultMessage(response.status);
+
+  return new ApiError(response.status, message, fields);
+}
+
+function defaultMessage(status: number): string {
+  switch (status) {
+    case 400:
+      return "Please check the details you entered.";
+    case 401:
+      return "Invalid email or password.";
+    case 403:
+      return "You do not have permission to do that.";
+    case 409:
+      return "That email is already registered.";
+    case 429:
+      return "Too many attempts. Please wait a moment and try again.";
+    default:
+      return status >= 500
+        ? "The API is having trouble. Please try again."
+        : "Something went wrong. Please try again.";
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+export function errorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.fields) {
+      const first = Object.values(error.fields)[0];
+      if (first) {
+        return first;
+      }
+    }
+    return error.message;
+  }
+  return "Something went wrong. Please try again.";
+}
+
+export const authApi = {
+  register(input: RegisterInput): Promise<TokenResponse> {
+    return apiFetch<TokenResponse>(
+      "/auth/register",
+      { method: "POST", body: JSON.stringify(input) },
+      { auth: false },
+    );
+  },
+
+  login(input: LoginInput): Promise<TokenResponse> {
+    return apiFetch<TokenResponse>(
+      "/auth/login",
+      { method: "POST", body: JSON.stringify(input) },
+      { auth: false },
+    );
+  },
+
+  me(): Promise<User> {
+    return apiFetch<User>("/me");
+  },
+
+  /** Best effort: the caller always clears local tokens afterwards. */
+  async logout(): Promise<void> {
+    const refreshToken = readCookie(REFRESH_TOKEN_COOKIE);
+    if (!refreshToken) {
+      return;
+    }
+    try {
+      await apiFetch<void>("/auth/logout", {
+        method: "POST",
+        body: JSON.stringify({ refreshToken }),
+      });
+    } catch {
+      // Already invalid or the API is unreachable; local sign-out still wins.
+    }
+  },
+};
