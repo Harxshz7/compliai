@@ -49,6 +49,35 @@ Or start it with the rest of the stack from the repository root:
 make up
 ```
 
+## Authentication
+
+The app talks to the API directly (`NEXT_PUBLIC_API_URL`); the API allows the
+web origin through `CORS_ORIGINS`.
+
+- **Tokens** live in first-party cookies (`app_access_token`,
+  `app_refresh_token`), so the Next.js middleware can guard routes. The access
+token lasts 15 minutes, the refresh token 7 days.
+- **Automatic refresh** — `lib/api/client.ts` retries any 401 once after
+  exchanging the refresh token. Concurrent 401s share a single refresh request,
+  because the API treats refresh-token reuse as theft.
+- **Route protection** — `middleware.ts` sends unauthenticated requests for
+  `/dashboard/**` to `/login?next=…` and signed-in users away from `/login` and
+  `/register`.
+- **Role-aware nav** — sidebar sections are filtered by the roles on `GET /me`,
+  and each section is guarded again in the UI. The API enforces the same rules
+  with `@PreAuthorize`.
+
+| Route | Purpose |
+| ---- | ---- |
+| `/` | Public landing page |
+| `/login` | Email + password sign-in |
+| `/register` | Creates a tenant and its `BUSINESS_OWNER` |
+| `/dashboard` | Authenticated shell (sidebar + overview) |
+| `/dashboard/businesses` | `BUSINESS_OWNER`, `ADMIN` |
+| `/dashboard/compliance` | `COMPLIANCE_MANAGER`, `ADMIN` |
+| `/dashboard/reports` | `OFFICER`, `DEPT_HEAD`, `ADMIN` |
+| `/dashboard/settings` | `ADMIN` |
+
 ## Adding shadcn/ui components
 
 `components.json` and `lib/utils.ts` are configured, so the CLI works out of the box:
@@ -61,7 +90,7 @@ npx shadcn@latest add dialog
 
 | Variable               | Default                 | Description              |
 | ---------------------- | ----------------------- | ------------------------ |
-| `NEXT_PUBLIC_API_URL`  | `http://localhost:8080` | Base URL of the API      |
+| `NEXT_PUBLIC_API_URL`  | `http://localhost:8080` | Base URL of the API (also set on the API as `CORS_ORIGINS` for the web origin) |
 | `NEXT_PUBLIC_AI_URL`   | `http://localhost:8000` | Base URL of the AI service |
 | `PORT`                 | `3000`                  | Port the server binds to |
 
@@ -69,10 +98,16 @@ npx shadcn@latest add dialog
 
 ```
 app/
-  layout.tsx      root layout
-  page.tsx        landing page
-  globals.css     Tailwind + design tokens
-  health/route.ts GET /health
-components/ui/    shadcn/ui primitives
-lib/utils.ts      cn() helper
+  layout.tsx          root layout (Inter font)
+  page.tsx            landing page
+  (auth)/             login + register (centred card layout)
+  (dashboard)/        authenticated shell + role-guarded sections
+  globals.css         design tokens: neutral palette + indigo accent
+  health/route.ts     GET /health
+components/ui/        shadcn/ui primitives
+components/auth/      session provider + role guard
+components/dashboard/ sidebar, shell, page header
+lib/api/              typed API client with automatic token refresh
+lib/auth/             cookie storage + zod schemas
+middleware.ts         route protection
 ```

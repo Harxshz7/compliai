@@ -56,6 +56,7 @@ make up
 | `JWT_ACCESS_TTL` | `PT15M` | Access-token lifetime |
 | `JWT_REFRESH_TTL` | `P7D` | Refresh-token lifetime |
 | `AUTH_RATE_LIMIT_MAX_REQUESTS` | `20` | `/auth/*` requests per client per window |
+| `CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated browser origins allowed to call the API |
 | `AUTH_RATE_LIMIT_WINDOW` | `PT1M` | Rate-limit window |
 
 Additional Spring settings can be supplied as `SPRING_*` environment variables,
