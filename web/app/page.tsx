@@ -1,4 +1,6 @@
-import { ArrowUpRight, Boxes, Server, Sparkles } from "lucide-react";
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Boxes, Server, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -8,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { REFRESH_TOKEN_COOKIE } from "@/lib/auth/cookies";
 
 const services = [
   {
@@ -31,11 +34,41 @@ const services = [
 ];
 
 export default function Home() {
+  const hasSession = cookies().has(REFRESH_TOKEN_COOKIE);
+
   return (
-    <main className="container flex flex-col gap-10 py-16">
+    <main className="container flex flex-col gap-12 py-10">
+      <nav className="flex items-center justify-between">
+        <span className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <Boxes className="h-4 w-4" />
+          </span>
+          <span className="text-sm font-semibold tracking-tight">Monorepo</span>
+        </span>
+        <div className="flex items-center gap-2">
+          {hasSession ? (
+            <Button asChild size="sm">
+              <Link href="/dashboard">
+                Open dashboard
+                <ArrowRight className="ml-1.5 h-4 w-4" />
+              </Link>
+            </Button>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/login">Sign in</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href="/register">Create workspace</Link>
+              </Button>
+            </>
+          )}
+        </div>
+      </nav>
+
       <header className="flex flex-col gap-3">
         <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
-          Monorepo
+          Multi-tenant workspace
         </p>
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
           Web · API · AI
