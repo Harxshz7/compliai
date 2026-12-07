@@ -206,10 +206,6 @@ export const authApi = {
     return apiFetch<User>("/me");
   },
 
-  list(): Promise<Business[]> {
-    return apiFetch<Business[]>("/businesses");
-  },
-
   /** Best effort: the caller always clears local tokens afterwards. */
   async logout(): Promise<void> {
     const refreshToken = readCookie(REFRESH_TOKEN_COOKIE);
@@ -224,5 +220,11 @@ export const authApi = {
     } catch {
       // Already invalid or the API is unreachable; local sign-out still wins.
     }
+  },
+};
+
+export const businessesApi = {
+  list(): Promise<Business[]> {
+    return apiFetch<Business[]>("/businesses");
   },
 };

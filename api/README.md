@@ -85,6 +85,12 @@ Stateless JWT auth. Except for `POST /auth/register`, `POST /auth/login`,
   `ROLE_OFFICER`, `ROLE_DEPT_HEAD`, `ROLE_ADMIN`).
 - `/auth/*` is rate limited per client address.
 
+## Businesses
+
+`GET /businesses` lists the businesses of the caller's tenant, ordered by name.
+It is limited to `BUSINESS_OWNER` and `ADMIN` via `@PreAuthorize`, and the query
+carries the tenant predicate, so a caller never sees another tenant's rows.
+
 ### Tenant isolation
 
 `JwtAuthenticationFilter` puts the token's tenant in `TenantContext` for the

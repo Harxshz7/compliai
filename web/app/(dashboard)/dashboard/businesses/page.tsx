@@ -1,5 +1,6 @@
 import { RoleGuard } from "@/components/auth/role-guard";
-import { EmptyState, PageHeader } from "@/components/dashboard/page-header";
+import { BusinessesPanel } from "@/components/dashboard/businesses-panel";
+import { PageHeader } from "@/components/dashboard/page-header";
 
 const ALLOWED_ROLES = ["BUSINESS_OWNER", "ADMIN"];
 
@@ -11,10 +12,7 @@ export default function BusinessesPage() {
           title="Businesses"
           description="Every business registered under your workspace."
         />
-        <EmptyState
-          title="No businesses yet"
-          description="Business records live in the API's tenant-scoped businesses table. This section is ready for the listing endpoint."
-        />
+        <BusinessesPanel />
       </div>
     </RoleGuard>
   );
