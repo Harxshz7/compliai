@@ -132,10 +132,14 @@ export function BusinessWizard({ businessId }: { businessId?: string }) {
         if (existing) {
           setId(existing.id);
           form.reset(toFormValues(existing));
-          const resumeAt = Math.min(
-            Math.max(existing.onboardingStep ?? 1, 1),
-            WIZARD_STEPS.length,
-          );
+          // Drafts resume where they stopped; active profiles edit from the top.
+          const resumeAt =
+            existing.status === "ACTIVE"
+              ? 1
+              : Math.min(
+                  Math.max(existing.onboardingStep ?? 1, 1),
+                  WIZARD_STEPS.length,
+                );
           setStep(resumeAt - 1);
         }
         setLoad({ status: "ready" });
