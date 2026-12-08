@@ -75,6 +75,8 @@ token lasts 15 minutes, the refresh token 7 days.
 | `/forgot-password` | Explains the admin-driven reset (the API has no reset flow) |
 | `/dashboard` | Authenticated shell (sidebar + overview) |
 | `/dashboard/businesses` | `BUSINESS_OWNER`, `ADMIN` |
+| `/dashboard/businesses/new` | Onboarding wizard (five steps, saves drafts) |
+| `/dashboard/businesses/{id}/edit` | Resume a draft or edit an active profile |
 | `/dashboard/compliance` | `COMPLIANCE_MANAGER`, `ADMIN` |
 | `/dashboard/reports` | `OFFICER`, `DEPT_HEAD`, `ADMIN` |
 | `/dashboard/settings` | `ADMIN` |

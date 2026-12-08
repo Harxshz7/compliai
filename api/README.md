@@ -87,9 +87,37 @@ Stateless JWT auth. Except for `POST /auth/register`, `POST /auth/login`,
 
 ## Businesses
 
-`GET /businesses` lists the businesses of the caller's tenant, ordered by name.
-It is limited to `BUSINESS_OWNER` and `ADMIN` via `@PreAuthorize`, and the query
-carries the tenant predicate, so a caller never sees another tenant's rows.
+The business endpoints are limited to `BUSINESS_OWNER` and `ADMIN` via
+`@PreAuthorize`, and every query carries the tenant predicate, so a caller never
+sees another tenant's rows.
+
+| Method | Path                 | Notes                                                     |
+| ------ | -------------------- | --------------------------------------------------------- |
+| GET    | `/businesses`        | Businesses of the caller's tenant, ordered by name         |
+| GET    | `/businesses/options`| Dropdown values for legal type, sector and turnover band  |
+| GET    | `/businesses/{id}`   | One profile; another tenant's id returns 404              |
+| POST   | `/businesses`        | Creates a draft (201); `"complete": true` activates it   |
+| PUT    | `/businesses/{id}`   | Saves wizard progress or edits a profile                  |
+
+### Onboarding drafts
+
+A business is created as `DRAFT` and carries `onboardingStep` (1-5), so the
+wizard can save after each step and resume where the user stopped. `PUT` never
+downgrades an `ACTIVE` profile, and sending `"complete": true` validates the
+whole profile before switching `status` to `ACTIVE`.
+
+### Registration validation
+
+`gstin`, `pan` and `udyamNo` are optional, but when present they are normalised
+to upper case and checked:
+
+- **GSTIN** — structure (`^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$`) plus the
+  trailing base-36 check character, and its embedded PAN must match `pan`.
+- **PAN** — `^[A-Z]{5}[0-9]{4}[A-Z]$`; PAN has no published checksum.
+- **Udyam** — `^UDYAM-[A-Z]{2}-\d{2}-\d{7}$`.
+
+Errors are returned as `400 {"error":"validation_failed","message":…,"fields":{"gstin":"…"}}`,
+which the web client attaches to the matching inputs.
 
 ### Tenant isolation
 

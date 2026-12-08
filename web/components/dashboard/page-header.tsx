@@ -26,10 +26,12 @@ export function EmptyState({
   title,
   description,
   className,
+  action,
 }: {
   title: string;
   description: string;
   className?: string;
+  action?: React.ReactNode;
 }) {
   return (
     <div
@@ -42,6 +44,7 @@ export function EmptyState({
       <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
         {description}
       </p>
+      {action}
     </div>
   );
 }

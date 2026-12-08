@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, Building2, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  ArrowRight,
+  Building2,
+  Plus,
+  RefreshCw,
+} from "lucide-react";
 
 import { EmptyState } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { businessesApi, errorMessage } from "@/lib/api/client";
-import type { Business } from "@/lib/api/types";
+import type { Business, BusinessStatus } from "@/lib/api/types";
 
 type PanelState =
   | { status: "loading" }
@@ -74,7 +81,15 @@ export function BusinessesPanel() {
     return (
       <EmptyState
         title="No businesses yet"
-        description="Businesses registered under this workspace will appear here."
+        description="Start the onboarding wizard; it saves your progress as a draft."
+        action={
+          <Button asChild className="mt-5">
+            <Link href="/dashboard/businesses/new">
+              <Plus className="mr-1.5 h-4 w-4" />
+              Add a business
+            </Link>
+          </Button>
+        }
       />
     );
   }
@@ -89,7 +104,11 @@ export function BusinessesPanel() {
               <th scope="col" className="px-4 py-3 font-medium">Sector</th>
               <th scope="col" className="px-4 py-3 font-medium">Employees</th>
               <th scope="col" className="px-4 py-3 font-medium">Location</th>
+              <th scope="col" className="px-4 py-3 font-medium">Status</th>
               <th scope="col" className="px-4 py-3 font-medium">Added</th>
+              <th scope="col" className="px-4 py-3 text-right font-medium">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -120,8 +139,20 @@ export function BusinessesPanel() {
                   {[business.district, business.state].filter(Boolean).join(", ") ||
                     "—"}
                 </td>
+                <td className="px-4 py-3">
+                  <StatusBadge status={business.status} />
+                </td>
                 <td className="px-4 py-3 text-muted-foreground">
                   {dateFormat.format(new Date(business.createdAt))}
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <Link
+                    href={`/dashboard/businesses/${business.id}/edit`}
+                    className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {business.status === "DRAFT" ? "Continue setup" : "Edit"}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </td>
               </tr>
             ))}
@@ -133,6 +164,18 @@ export function BusinessesPanel() {
         this workspace
       </p>
     </div>
+  );
+}
+
+function StatusBadge({ status }: { status: BusinessStatus }) {
+  return status === "ACTIVE" ? (
+    <span className="inline-flex rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
+      Active
+    </span>
+  ) : (
+    <span className="inline-flex rounded-full border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+      Draft
+    </span>
   );
 }
 
