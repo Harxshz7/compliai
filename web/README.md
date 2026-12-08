@@ -72,6 +72,7 @@ token lasts 15 minutes, the refresh token 7 days.
 | `/` | Public landing page |
 | `/login` | Email + password sign-in |
 | `/register` | Creates a tenant and its `BUSINESS_OWNER` |
+| `/forgot-password` | Explains the admin-driven reset (the API has no reset flow) |
 | `/dashboard` | Authenticated shell (sidebar + overview) |
 | `/dashboard/businesses` | `BUSINESS_OWNER`, `ADMIN` |
 | `/dashboard/compliance` | `COMPLIANCE_MANAGER`, `ADMIN` |

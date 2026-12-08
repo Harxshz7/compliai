@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { REFRESH_TOKEN_COOKIE } from "@/lib/auth/cookies";
 
-const AUTH_ROUTES = new Set(["/login", "/register"]);
+const AUTH_ROUTES = new Set(["/login", "/register", "/forgot-password"]);
 
 /**
  * Route protection: /dashboard/** needs a session, and the auth pages bounce
@@ -35,5 +35,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/register"],
+  matcher: ["/dashboard/:path*", "/login", "/register", "/forgot-password"],
 };
