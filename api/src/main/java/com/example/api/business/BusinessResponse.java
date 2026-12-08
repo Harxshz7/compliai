@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A business as listed to the owning tenant.
+ * A business profile as the wizard and the businesses list read it.
  */
 public record BusinessResponse(
         UUID id,
@@ -12,9 +12,16 @@ public record BusinessResponse(
         String legalType,
         String sector,
         Integer employeeCount,
+        String turnoverRange,
         String state,
         String district,
-        Instant createdAt) {
+        String gstin,
+        String pan,
+        String udyamNo,
+        String status,
+        Integer onboardingStep,
+        Instant createdAt,
+        Instant updatedAt) {
 
     public static BusinessResponse from(Business business) {
         return new BusinessResponse(
@@ -23,8 +30,15 @@ public record BusinessResponse(
                 business.getLegalType(),
                 business.getSector(),
                 business.getEmployeeCount(),
+                business.getTurnoverRange(),
                 business.getState(),
                 business.getDistrict(),
-                business.getCreatedAt());
+                business.getGstin(),
+                business.getPan(),
+                business.getUdyamNo(),
+                business.getStatus(),
+                business.getOnboardingStep(),
+                business.getCreatedAt(),
+                business.getUpdatedAt());
     }
 }

@@ -1,7 +1,5 @@
 package com.example.api.business;
 
-import java.util.Map;
-
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -37,9 +35,4 @@ public record BusinessRequest(
         Integer onboardingStep,
 
         boolean complete) {
-
-    /** Field-keyed errors from service-level checks, or an empty map. */
-    public Map<String, String> noErrors() {
-        return Map.of();
-    }
 }

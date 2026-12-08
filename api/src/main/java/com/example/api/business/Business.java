@@ -61,6 +61,14 @@ public class Business {
     @Column(name = "udyam_no")
     private String udyamNo;
 
+    /** DRAFT while onboarding is in progress, ACTIVE once it is finished. */
+    @Column(nullable = false)
+    private String status = BusinessStatus.DRAFT;
+
+    /** Wizard step to resume from, 1-5. */
+    @Column(name = "onboarding_step", nullable = false)
+    private Integer onboardingStep = 1;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -163,6 +171,22 @@ public class Business {
 
     public void setUdyamNo(String udyamNo) {
         this.udyamNo = udyamNo;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public Integer getOnboardingStep() {
+        return onboardingStep;
+    }
+
+    public void setOnboardingStep(Integer onboardingStep) {
+        this.onboardingStep = onboardingStep;
     }
 
     public Instant getCreatedAt() {
