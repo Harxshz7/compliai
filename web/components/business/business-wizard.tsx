@@ -194,7 +194,13 @@ export function BusinessWizard({ businessId }: { businessId?: string }) {
             setStep(owner);
           }
         }
-        setServerError(errorMessage(error));
+        // Field messages sit next to the inputs, so the banner carries the
+        // request-level summary instead of repeating the first field error.
+        setServerError(
+          error instanceof ApiError && error.fields
+            ? error.message
+            : errorMessage(error),
+        );
         return null;
       }
     },
