@@ -1,5 +1,7 @@
 import type {
   Business,
+  BusinessInput,
+  BusinessOptions,
   LoginInput,
   RegisterInput,
   TokenResponse,
@@ -226,5 +228,27 @@ export const authApi = {
 export const businessesApi = {
   list(): Promise<Business[]> {
     return apiFetch<Business[]>("/businesses");
+  },
+
+  get(id: string): Promise<Business> {
+    return apiFetch<Business>(`/businesses/${id}`);
+  },
+
+  options(): Promise<BusinessOptions> {
+    return apiFetch<BusinessOptions>("/businesses/options");
+  },
+
+  create(input: BusinessInput): Promise<Business> {
+    return apiFetch<Business>("/businesses", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  update(id: string, input: BusinessInput): Promise<Business> {
+    return apiFetch<Business>(`/businesses/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(input),
+    });
   },
 };

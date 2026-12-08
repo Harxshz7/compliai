@@ -14,15 +14,46 @@ export type TokenResponse = {
   user: User;
 };
 
+export type BusinessStatus = "DRAFT" | "ACTIVE";
+
 export type Business = {
   id: string;
   name: string;
   legalType: string | null;
   sector: string | null;
   employeeCount: number | null;
+  turnoverRange: string | null;
   state: string | null;
   district: string | null;
+  gstin: string | null;
+  pan: string | null;
+  udyamNo: string | null;
+  status: BusinessStatus;
+  onboardingStep: number;
   createdAt: string;
+  updatedAt: string;
+};
+
+/** Body of POST /businesses and PUT /businesses/{id}. */
+export type BusinessInput = {
+  name: string;
+  legalType?: string | null;
+  sector?: string | null;
+  employeeCount?: number | null;
+  turnoverRange?: string | null;
+  state?: string | null;
+  district?: string | null;
+  gstin?: string | null;
+  pan?: string | null;
+  udyamNo?: string | null;
+  onboardingStep?: number;
+  complete?: boolean;
+};
+
+export type BusinessOptions = {
+  legalTypes: string[];
+  sectors: string[];
+  turnoverRanges: string[];
 };
 
 export type LoginInput = {
