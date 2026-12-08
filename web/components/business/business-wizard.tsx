@@ -113,7 +113,7 @@ export function BusinessWizard({ businessId }: { businessId?: string }) {
   const form = useForm<BusinessFormValues>({
     defaultValues: EMPTY_BUSINESS_FORM,
   });
-  const { register, formState } = form;
+  const { register, formState, reset } = form;
   const { errors } = formState;
 
   useEffect(() => {
@@ -131,7 +131,7 @@ export function BusinessWizard({ businessId }: { businessId?: string }) {
         setBusiness(existing);
         if (existing) {
           setId(existing.id);
-          form.reset(toFormValues(existing));
+          reset(toFormValues(existing));
           // Drafts resume where they stopped; active profiles edit from the top.
           const resumeAt =
             existing.status === "ACTIVE"
@@ -153,7 +153,7 @@ export function BusinessWizard({ businessId }: { businessId?: string }) {
     return () => {
       cancelled = true;
     };
-  }, [businessId, attempt, form]);
+  }, [businessId, attempt, reset]);
 
   const applyIssues = useCallback(
     (error: ZodError<unknown>) => {

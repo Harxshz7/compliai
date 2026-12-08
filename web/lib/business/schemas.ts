@@ -58,7 +58,10 @@ const employeeCountField = z
   .trim()
   .min(1, "Enter the number of employees")
   .regex(/^\d+$/, "Use digits only")
-  .refine((value) => Number(value) <= 10_000_000, "That number looks too large");
+  .refine(
+    (value) => !/^\d+$/.test(value) || Number(value) <= 10_000_000,
+    "That number looks too large",
+  );
 
 export const GSTIN_HINT = "15 characters ending in a check digit, e.g. 27AAPFU0939F1ZV";
 
