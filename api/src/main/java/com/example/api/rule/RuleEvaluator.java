@@ -113,10 +113,10 @@ public class RuleEvaluator {
             case "neq" -> !equalsValue(actual, expected);
             case "in" -> inSet(actual, expected, "in");
             case "notin" -> !inSet(actual, expected, "notIn");
-            case "gt" -> compare(actual, expected, 1);
-            case "gte" -> compare(actual, expected, 0);
-            case "lt" -> compare(actual, expected, -1);
-            case "lte" -> compare(actual, expected, 0, true);
+            case "gt" -> isGreater(actual, expected);
+            case "gte" -> isGreaterOrEqual(actual, expected);
+            case "lt" -> isLess(actual, expected);
+            case "lte" -> isLessOrEqual(actual, expected);
             case "contains" -> contains(actual, expected);
             case "exists" -> exists(actual);
             case "notexists" -> !exists(actual);
@@ -233,19 +233,24 @@ public class RuleEvaluator {
         return false;
     }
 
-    /** gt (target 1), gte (target 0) and lt (target -1). */
-    private static boolean compare(Object actual, JsonNode expected, int target) {
+    private static boolean isGreater(Object actual, JsonNode expected) {
         Integer result = compareValues(actual, expected);
-        return result != null && Integer.signum(result) == target;
+        return result != null && result > 0;
     }
 
-    /** lte: less than or equal to. */
-    private static boolean compare(Object actual, JsonNode expected, int target, boolean allowEqual) {
+    private static boolean isGreaterOrEqual(Object actual, JsonNode expected) {
         Integer result = compareValues(actual, expected);
-        if (result == null) {
-            return false;
-        }
-        return allowEqual ? result <= 0 : result < 0;
+        return result != null && result >= 0;
+    }
+
+    private static boolean isLess(Object actual, JsonNode expected) {
+        Integer result = compareValues(actual, expected);
+        return result != null && result < 0;
+    }
+
+    private static boolean isLessOrEqual(Object actual, JsonNode expected) {
+        Integer result = compareValues(actual, expected);
+        return result != null && result <= 0;
     }
 
     /** Numeric comparison; returns null when either side is not numeric. */
