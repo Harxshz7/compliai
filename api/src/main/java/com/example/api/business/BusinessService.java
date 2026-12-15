@@ -9,15 +9,19 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.api.checklist.ChecklistService;
 import com.example.api.security.TenantContext;
 
 @Service
 public class BusinessService {
 
     private final BusinessRepository businessRepository;
+    private final ChecklistService checklistService;
 
-    public BusinessService(BusinessRepository businessRepository) {
+    public BusinessService(BusinessRepository businessRepository,
+            ChecklistService checklistService) {
         this.businessRepository = businessRepository;
+        this.checklistService = checklistService;
     }
 
     /**
@@ -51,7 +55,11 @@ public class BusinessService {
         business.setOnboardingStep(1);
 
         apply(business, request);
-        return BusinessResponse.from(businessRepository.save(business));
+        Business saved = businessRepository.save(business);
+        if (BusinessStatus.ACTIVE.equals(saved.getStatus())) {
+            checklistService.syncFor(saved);
+        }
+        return BusinessResponse.from(saved);
     }
 
     /** Saves the wizard's progress; never downgrades an active profile. */
@@ -60,7 +68,11 @@ public class BusinessService {
     public BusinessResponse update(UUID id, BusinessRequest request) {
         Business business = requireOwned(id);
         apply(business, request);
-        return BusinessResponse.from(businessRepository.save(business));
+        Business saved = businessRepository.save(business);
+        if (BusinessStatus.ACTIVE.equals(saved.getStatus())) {
+            checklistService.syncFor(saved);
+        }
+        return BusinessResponse.from(saved);
     }
 
     private Business requireOwned(UUID id) {
