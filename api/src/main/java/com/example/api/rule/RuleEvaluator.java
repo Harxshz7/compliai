@@ -113,10 +113,10 @@ public class RuleEvaluator {
             case "neq" -> !equalsValue(actual, expected);
             case "in" -> inSet(actual, expected, "in");
             case "notin" -> !inSet(actual, expected, "notIn");
-            case "gt" -> compareResult(actual, expected, 0, false);
-            case "gte" -> compareResult(actual, expected, 0, true);
-            case "lt" -> compareResult(actual, expected, 0, -1);
-            case "lte" -> compareResult(actual, expected, 0, -1);
+            case "gt" -> compare(actual, expected, 1);
+            case "gte" -> compare(actual, expected, 0);
+            case "lt" -> compare(actual, expected, -1);
+            case "lte" -> compare(actual, expected, 0, true);
             case "contains" -> contains(actual, expected);
             case "exists" -> exists(actual);
             case "notexists" -> !exists(actual);
@@ -233,8 +233,23 @@ public class RuleEvaluator {
         return false;
     }
 
+    /** gt (target 1), gte (target 0) and lt (target -1). */
+    private static boolean compare(Object actual, JsonNode expected, int target) {
+        Integer result = compareValues(actual, expected);
+        return result != null && Integer.signum(result) == target;
+    }
+
+    /** lte: less than or equal to. */
+    private static boolean compare(Object actual, JsonNode expected, int target, boolean allowEqual) {
+        Integer result = compareValues(actual, expected);
+        if (result == null) {
+            return false;
+        }
+        return allowEqual ? result <= 0 : result < 0;
+    }
+
     /** Numeric comparison; returns null when either side is not numeric. */
-    private static Integer compare(Object actual, JsonNode expected) {
+    private static Integer compareValues(Object actual, JsonNode expected) {
         if (expected == null || expected.isNull()) {
             return null;
         }
