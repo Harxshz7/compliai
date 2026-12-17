@@ -2,6 +2,9 @@ import type {
   Business,
   BusinessInput,
   BusinessOptions,
+  Checklist,
+  ChecklistItem,
+  ChecklistItemUpdate,
   LoginInput,
   RegisterInput,
   TokenResponse,
@@ -248,6 +251,22 @@ export const businessesApi = {
   update(id: string, input: BusinessInput): Promise<Business> {
     return apiFetch<Business>(`/businesses/${id}`, {
       method: "PUT",
+      body: JSON.stringify(input),
+    });
+  },
+};
+
+export const checklistApi = {
+  get(businessId: string): Promise<Checklist> {
+    return apiFetch<Checklist>(`/businesses/${businessId}/checklist`);
+  },
+
+  updateItem(
+    itemId: string,
+    input: ChecklistItemUpdate,
+  ): Promise<ChecklistItem> {
+    return apiFetch<ChecklistItem>(`/checklist-items/${itemId}`, {
+      method: "PATCH",
       body: JSON.stringify(input),
     });
   },

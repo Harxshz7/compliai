@@ -56,6 +56,41 @@ export type BusinessOptions = {
   turnoverRanges: string[];
 };
 
+export type ChecklistItemStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "SUBMITTED"
+  | "APPROVED"
+  | "COMPLETED"
+  | "WAIVED";
+
+export type ChecklistItem = {
+  id: string;
+  ruleId: string;
+  ruleCode: string | null;
+  title: string | null;
+  description: string | null;
+  status: ChecklistItemStatus;
+  dueDate: string | null;
+  requiredDocuments: string[];
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Checklist = {
+  id: string;
+  businessId: string;
+  createdAt: string;
+  updatedAt: string;
+  items: ChecklistItem[];
+};
+
+export type ChecklistItemUpdate = {
+  status?: ChecklistItemStatus;
+  dueDate?: string | null;
+};
+
 export type LoginInput = {
   email: string;
   password: string;
