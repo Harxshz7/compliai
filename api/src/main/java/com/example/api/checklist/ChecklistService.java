@@ -149,7 +149,7 @@ public class ChecklistService {
         if (request.status() != null) {
             newStatus = request.status().trim().toUpperCase(java.util.Locale.ROOT);
             if (!ChecklistItemStatus.ALL.contains(newStatus)) {
-                errors.put("status", "Choose a status from PENDING, IN_PROGRESS, COMPLETED or WAIVED");
+                errors.put("status", "Choose a status from PENDING, IN_PROGRESS, SUBMITTED, APPROVED, COMPLETED or WAIVED");
             }
         }
         if (newStatus == null && request.dueDate() == null) {
@@ -163,10 +163,13 @@ public class ChecklistService {
                 .orElseThrow(() -> new ChecklistItemNotFoundException(itemId));
 
         if (newStatus != null) {
-            if (ChecklistItemStatus.COMPLETED.equals(newStatus)
-                    && !ChecklistItemStatus.COMPLETED.equals(item.getStatus())) {
+            boolean nowDone = ChecklistItemStatus.APPROVED.equals(newStatus)
+                    || ChecklistItemStatus.COMPLETED.equals(newStatus);
+            boolean wasDone = ChecklistItemStatus.APPROVED.equals(item.getStatus())
+                    || ChecklistItemStatus.COMPLETED.equals(item.getStatus());
+            if (nowDone && !wasDone) {
                 item.setCompletedAt(Instant.now());
-            } else if (!ChecklistItemStatus.COMPLETED.equals(newStatus)) {
+            } else if (!nowDone) {
                 item.setCompletedAt(null);
             }
             item.setStatus(newStatus);
