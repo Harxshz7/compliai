@@ -59,6 +59,12 @@
       <artifactId>spring-boot-starter-validation</artifactId>
     </dependency>
 
+    <!-- S3 SDK for object storage (MinIO) -->
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>s3</artifactId>
+    </dependency>
+
     <!-- JWT (access tokens) -->
     <dependency>
       <groupId>io.jsonwebtoken</groupId>

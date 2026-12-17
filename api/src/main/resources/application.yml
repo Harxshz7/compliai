@@ -24,6 +24,11 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      # Document uploads: 10 MB per file (enforced again in the service).
+      max-file-size: 10MB
+      max-request-size: 11MB
 
 app:
   cors:
@@ -39,6 +44,14 @@ app:
     auth:
       max-requests: ${AUTH_RATE_LIMIT_MAX_REQUESTS:20}
       window: ${AUTH_RATE_LIMIT_WINDOW:PT1M}
+  s3:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    region: ${S3_REGION:us-east-1}
+    bucket: ${MINIO_BUCKET:uploads}
+    access-key: ${MINIO_ROOT_USER:minioadmin}
+    secret-key: ${MINIO_ROOT_PASSWORD:minioadmin}
+    # Lifetime of a signed download URL.
+    presign-ttl: ${S3_PRESIGN_TTL:PT5M}
 
 management:
   endpoints:
