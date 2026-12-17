@@ -1,5 +1,6 @@
 import {
   Building2,
+  ClipboardList,
   FileBarChart,
   LayoutDashboard,
   Settings,
@@ -26,6 +27,12 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/dashboard/businesses",
     label: "Businesses",
     icon: Building2,
+    roles: ["BUSINESS_OWNER", "ADMIN"],
+  },
+  {
+    href: "/dashboard/checklist",
+    label: "Checklist",
+    icon: ClipboardList,
     roles: ["BUSINESS_OWNER", "ADMIN"],
   },
   {
