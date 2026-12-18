@@ -85,14 +85,21 @@ public class DocumentStorage {
     }
 
     public SignedUrl presignGet(String key, String filename, String contentType) {
+        return presignGet(key, filename, contentType, false);
+    }
+
+    /** Signed read URL; {@code inline} renders in the browser instead of downloading. */
+    public SignedUrl presignGet(String key, String filename, String contentType, boolean inline) {
         try {
             String safeName = URLEncoder.encode(filename, StandardCharsets.UTF_8)
                     .replace("+", "%20");
+            String disposition = (inline ? "inline" : "attachment")
+                    + "; filename=\"" + safeName + "\"";
             GetObjectRequest getRequest = GetObjectRequest.builder()
                     .bucket(properties.bucket())
                     .key(key)
                     .responseContentType(contentType)
-                    .responseContentDisposition("attachment; filename=\"" + safeName + "\"")
+                    .responseContentDisposition(disposition)
                     .build();
             GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
                     .signatureDuration(properties.presignTtl())
