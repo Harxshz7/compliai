@@ -2,6 +2,7 @@ import {
   Building2,
   ClipboardList,
   FileBarChart,
+  FolderOpen,
   LayoutDashboard,
   Settings,
   ShieldCheck,
@@ -33,6 +34,12 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/dashboard/checklist",
     label: "Checklist",
     icon: ClipboardList,
+    roles: ["BUSINESS_OWNER", "ADMIN"],
+  },
+  {
+    href: "/dashboard/documents",
+    label: "Documents",
+    icon: FolderOpen,
     roles: ["BUSINESS_OWNER", "ADMIN"],
   },
   {
