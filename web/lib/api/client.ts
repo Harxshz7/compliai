@@ -5,10 +5,13 @@ import type {
   Checklist,
   ChecklistItem,
   ChecklistItemUpdate,
+  DocumentDownload,
+  DocumentUploadInput,
   LoginInput,
   RegisterInput,
   TokenResponse,
   User,
+  VaultDocument,
 } from "@/lib/api/types";
 import {
   ACCESS_TOKEN_COOKIE,

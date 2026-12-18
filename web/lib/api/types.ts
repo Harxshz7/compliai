@@ -91,6 +91,37 @@ export type ChecklistItemUpdate = {
   dueDate?: string | null;
 };
 
+export type VaultDocumentStatus = "ACTIVE" | "SUPERSEDED" | "DELETED";
+
+export type VaultDocument = {
+  id: string;
+  checklistItemId: string | null;
+  type: string;
+  filename: string;
+  mime: string;
+  size: number;
+  sha256: string;
+  status: VaultDocumentStatus;
+  expiryDate: string | null;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type DocumentDownload = {
+  url: string;
+  expiresAt: string;
+  expiresInSeconds: number;
+  filename: string;
+  mime: string;
+};
+
+export type DocumentUploadInput = {
+  type: string;
+  checklistItemId?: string | null;
+  expiryDate?: string | null;
+};
+
 export type LoginInput = {
   email: string;
   password: string;
