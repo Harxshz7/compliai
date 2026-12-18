@@ -41,8 +41,18 @@ public abstract class IntegrationTestSupport {
 
     private static final PostgreSQLContainer<?> POSTGRES;
     private static final EmbeddedPostgres EMBEDDED;
+    private static final FakeS3Server FAKE_S3;
 
     static {
+        FakeS3Server s3;
+        try {
+            s3 = new FakeS3Server();
+        } catch (IOException ex) {
+            throw new IllegalStateException("Could not start the fake S3 server", ex);
+        }
+        FAKE_S3 = s3;
+        Runtime.getRuntime().addShutdownHook(new Thread(s3::stop));
+
         PostgreSQLContainer<?> container = null;
         EmbeddedPostgres embedded = null;
 
@@ -96,6 +106,16 @@ public abstract class IntegrationTestSupport {
                 () -> POSTGRES != null ? POSTGRES.getUsername() : "postgres");
         registry.add("spring.datasource.password",
                 () -> POSTGRES != null ? POSTGRES.getPassword() : "postgres");
+        registry.add("app.s3.endpoint", FAKE_S3::endpoint);
+        registry.add("app.s3.region", () -> "us-east-1");
+        registry.add("app.s3.bucket", () -> "test-uploads");
+        registry.add("app.s3.access-key", () -> "test-access");
+        registry.add("app.s3.secret-key", () -> "test-secret");
+        registry.add("app.s3.presign-ttl", () -> "PT5M");
+    }
+
+    protected static FakeS3Server fakeS3() {
+        return FAKE_S3;
     }
 
     private static boolean dockerAvailable() {

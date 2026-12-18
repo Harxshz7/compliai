@@ -42,6 +42,10 @@ public class DocumentStorage {
         return properties.bucket();
     }
 
+    public long presignTtlSeconds() {
+        return properties.presignTtl().toSeconds();
+    }
+
     public boolean objectExists(String key) {
         try {
             ensureBucket();

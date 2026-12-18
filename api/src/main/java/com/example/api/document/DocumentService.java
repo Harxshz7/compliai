@@ -100,10 +100,6 @@ public class DocumentService {
                 errors.put("file", "File content does not match its type (PDF, JPG or PNG only)");
             }
         }
-        if (bytes.length > MAX_BYTES) {
-            errors.put("file", "File must be 10 MB or smaller");
-        }
-
         if (!errors.isEmpty()) {
             throw new DocumentValidationException(errors);
         }
@@ -212,7 +208,7 @@ public class DocumentService {
         return new DocumentDownloadResponse(
                 signed.url(),
                 signed.expiresAt(),
-                documentStorageBucketTtlSeconds(),
+                documentStorage.presignTtlSeconds(),
                 document.getFilename(),
                 document.getMime());
     }
@@ -324,8 +320,4 @@ public class DocumentService {
         return details;
     }
 
-    private long documentStorageBucketTtlSeconds() {
-        // Kept as a method so the TTL comes from one place (S3StorageProperties).
-        return documentStorage.presignTtlSeconds();
-    }
 }
