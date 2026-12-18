@@ -274,3 +274,125 @@ export const checklistApi = {
     });
   },
 };
+
+export const documentsApi = {
+  list(params: {
+    checklistItemId?: string;
+    /** ACTIVE (default), SUPERSEDED or ALL (everything not deleted). */
+    status?: "ACTIVE" | "SUPERSEDED" | "ALL";
+  } = {}): Promise<VaultDocument[]> {
+    const query = new URLSearchParams();
+    if (params.checklistItemId) {
+      query.set("checklistItemId", params.checklistItemId);
+    }
+    if (params.status) {
+      query.set("status", params.status);
+    }
+    const suffix = query.toString();
+    return apiFetch<VaultDocument[]>(`/documents${suffix ? `?${suffix}` : ""}`);
+  },
+
+  upload(
+    file: File,
+    input: DocumentUploadInput,
+    onProgress?: (percent: number) => void,
+  ): Promise<VaultDocument> {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("type", input.type);
+    if (input.checklistItemId) {
+      form.append("checklistItemId", input.checklistItemId);
+    }
+    if (input.expiryDate) {
+      form.append("expiryDate", input.expiryDate);
+    }
+    return uploadWithProgress<VaultDocument>("/documents", form, onProgress);
+  },
+
+  download(id: string): Promise<DocumentDownload> {
+    return apiFetch<DocumentDownload>(`/documents/${id}/download`);
+  },
+
+  preview(id: string): Promise<DocumentDownload> {
+    return apiFetch<DocumentDownload>(`/documents/${id}/preview`);
+  },
+
+  versions(id: string): Promise<VaultDocument[]> {
+    return apiFetch<VaultDocument[]>(`/documents/${id}/versions`);
+  },
+
+  link(id: string, checklistItemId: string | null): Promise<VaultDocument> {
+    return apiFetch<VaultDocument>(`/documents/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ checklistItemId }),
+    });
+  },
+
+  remove(id: string): Promise<void> {
+    return apiFetch<void>(`/documents/${id}`, { method: "DELETE" });
+  },
+};
+
+/** Multipart upload through XHR so the UI can show real upload progress. */
+function uploadWithProgress<T>(
+  path: string,
+  form: FormData,
+  onProgress?: (percent: number) => void,
+  retried = false,
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API_BASE}${path}`);
+    const accessToken = readCookie(ACCESS_TOKEN_COOKIE);
+    if (accessToken) {
+      xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
+    }
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+    xhr.onerror = () => {
+      reject(new ApiError(0, "Cannot reach the API. Is it running?"));
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          resolve(JSON.parse(xhr.responseText) as T);
+        } catch {
+          reject(new ApiError(xhr.status, "Unexpected response from the API."));
+        }
+        return;
+      }
+      if (xhr.status === 401 && !retried) {
+        void refreshAccessToken().then((refreshed) => {
+          if (!refreshed) {
+            clearTokens();
+            reject(
+              new ApiError(401, "Your session has expired. Please sign in again."),
+            );
+            return;
+          }
+          uploadWithProgress<T>(path, form, onProgress, true).then(resolve, reject);
+        });
+        return;
+      }
+      let body: unknown;
+      try {
+        body = JSON.parse(xhr.responseText);
+      } catch {
+        body = undefined;
+      }
+      const fields =
+        isRecord(body) && isRecord(body.fields)
+          ? (body.fields as Record<string, string>)
+          : undefined;
+      const message =
+        isRecord(body) && typeof body.message === "string" && body.message
+          ? body.message
+          : defaultMessage(xhr.status);
+      reject(new ApiError(xhr.status, message, fields));
+    };
+    xhr.send(form);
+  });
+}
