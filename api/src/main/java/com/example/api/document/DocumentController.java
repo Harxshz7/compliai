@@ -11,8 +11,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -50,8 +52,9 @@ public class DocumentController {
     @GetMapping
     public List<DocumentResponse> list(
             @AuthenticationPrincipal AuthenticatedUser principal,
-            @RequestParam(value = "checklistItemId", required = false) UUID checklistItemId) {
-        return documentService.list(principal, checklistItemId);
+            @RequestParam(value = "checklistItemId", required = false) UUID checklistItemId,
+            @RequestParam(value = "status", required = false) String status) {
+        return documentService.list(principal, checklistItemId, status);
     }
 
     @GetMapping("/{id}/download")
@@ -59,6 +62,28 @@ public class DocumentController {
             @AuthenticationPrincipal AuthenticatedUser principal,
             @PathVariable UUID id) {
         return documentService.downloadLink(principal, id);
+    }
+
+    @GetMapping("/{id}/preview")
+    public DocumentDownloadResponse preview(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable UUID id) {
+        return documentService.previewLink(principal, id);
+    }
+
+    @GetMapping("/{id}/versions")
+    public List<DocumentResponse> versions(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable UUID id) {
+        return documentService.versions(principal, id);
+    }
+
+    @PatchMapping("/{id}")
+    public DocumentResponse link(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable UUID id,
+            @RequestBody DocumentLinkRequest request) {
+        return documentService.linkChecklistItem(principal, id, request.checklistItemId());
     }
 
     @DeleteMapping("/{id}")

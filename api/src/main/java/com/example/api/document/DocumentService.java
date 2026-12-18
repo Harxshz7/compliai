@@ -170,12 +170,35 @@ public class DocumentService {
     @PreAuthorize("hasAnyRole('BUSINESS_OWNER', 'ADMIN')")
     @Transactional(readOnly = true)
     public List<DocumentResponse> list(AuthenticatedUser actor, UUID checklistItemId) {
+        return list(actor, checklistItemId, null);
+    }
+
+    @PreAuthorize("hasAnyRole('BUSINESS_OWNER', 'ADMIN')")
+    @Transactional(readOnly = true)
+    public List<DocumentResponse> list(AuthenticatedUser actor, UUID checklistItemId, String status) {
         UUID tenantId = actor.tenantId();
-        List<Document> documents = checklistItemId == null
-                ? documentRepository.findByTenantIdAndStatusOrderByCreatedAtDesc(
-                        tenantId, DocumentStatus.ACTIVE)
-                : documentRepository.findByTenantIdAndChecklistItemIdAndStatusOrderByCreatedAtDesc(
-                        tenantId, checklistItemId, DocumentStatus.ACTIVE);
+        String normalizedStatus = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+        List<Document> documents;
+        if (normalizedStatus.isEmpty() || DocumentStatus.ACTIVE.equals(normalizedStatus)) {
+            documents = checklistItemId == null
+                    ? documentRepository.findByTenantIdAndStatusOrderByCreatedAtDesc(
+                            tenantId, DocumentStatus.ACTIVE)
+                    : documentRepository.findByTenantIdAndChecklistItemIdAndStatusOrderByCreatedAtDesc(
+                            tenantId, checklistItemId, DocumentStatus.ACTIVE);
+        } else if ("ALL".equals(normalizedStatus) || DocumentStatus.SUPERSEDED.equals(normalizedStatus)) {
+            documents = checklistItemId == null
+                    ? documentRepository.findByTenantIdAndStatusNotOrderByCreatedAtDesc(
+                            tenantId, DocumentStatus.DELETED)
+                    : documentRepository.findByTenantIdAndChecklistItemIdAndStatusNotOrderByCreatedAtDesc(
+                            tenantId, checklistItemId, DocumentStatus.DELETED);
+            if (DocumentStatus.SUPERSEDED.equals(normalizedStatus)) {
+                documents = documents.stream()
+                        .filter(doc -> DocumentStatus.SUPERSEDED.equals(doc.getStatus()))
+                        .toList();
+            }
+        } else {
+            throw new DocumentValidationException("status", "Choose ACTIVE, SUPERSEDED or ALL");
+        }
 
         Map<String, Object> details = new LinkedHashMap<>();
         if (checklistItemId != null) {
@@ -190,19 +213,68 @@ public class DocumentService {
 
     @PreAuthorize("hasAnyRole('BUSINESS_OWNER', 'ADMIN')")
     @Transactional(readOnly = true)
+    public List<DocumentResponse> versions(AuthenticatedUser actor, UUID id) {
+        Document document = requireVisible(id);
+        return documentRepository
+                .findVersions(document.getTenantId(), document.getType(), document.getChecklistItemId())
+                .stream()
+                .map(DocumentResponse::from)
+                .toList();
+    }
+
+    @PreAuthorize("hasAnyRole('BUSINESS_OWNER', 'ADMIN')")
+    @Transactional
+    public DocumentResponse linkChecklistItem(AuthenticatedUser actor, UUID id, UUID checklistItemId) {
+        UUID tenantId = actor.tenantId();
+        Document document = requireVisible(id);
+
+        if (checklistItemId != null
+                && checklistItemRepository.findById(checklistItemId).isEmpty()) {
+            throw new ChecklistItemNotFoundException(checklistItemId);
+        }
+
+        document.setChecklistItemId(checklistItemId);
+        Document saved = documentRepository.save(document);
+
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("filename", saved.getFilename());
+        details.put("version", saved.getVersion());
+        if (checklistItemId != null) {
+            details.put("checklistItemId", checklistItemId.toString());
+        }
+        auditService.record(tenantId, actor.userId(),
+                checklistItemId == null ? "DOCUMENT_UNLINKED" : "DOCUMENT_LINKED",
+                "document", saved.getId(), details);
+
+        return DocumentResponse.from(saved);
+    }
+
+    @PreAuthorize("hasAnyRole('BUSINESS_OWNER', 'ADMIN')")
+    @Transactional(readOnly = true)
     public DocumentDownloadResponse downloadLink(AuthenticatedUser actor, UUID id) {
+        return signedLink(actor, id, false);
+    }
+
+    @PreAuthorize("hasAnyRole('BUSINESS_OWNER', 'ADMIN')")
+    @Transactional(readOnly = true)
+    public DocumentDownloadResponse previewLink(AuthenticatedUser actor, UUID id) {
+        return signedLink(actor, id, true);
+    }
+
+    private DocumentDownloadResponse signedLink(AuthenticatedUser actor, UUID id, boolean inline) {
         UUID tenantId = actor.tenantId();
         Document document = requireVisible(id);
 
         DocumentStorage.SignedUrl signed =
                 documentStorage.presignGet(document.getStorageKey(),
-                        document.getFilename(), document.getMime());
+                        document.getFilename(), document.getMime(), inline);
 
         Map<String, Object> details = new LinkedHashMap<>();
         details.put("filename", document.getFilename());
         details.put("version", document.getVersion());
         details.put("expiresAt", signed.expiresAt().toString());
-        auditService.record(tenantId, actor.userId(), "DOCUMENT_DOWNLOAD_LINK_CREATED",
+        auditService.record(tenantId, actor.userId(),
+                inline ? "DOCUMENT_PREVIEW_LINK_CREATED" : "DOCUMENT_DOWNLOAD_LINK_CREATED",
                 "document", document.getId(), details);
 
         return new DocumentDownloadResponse(
