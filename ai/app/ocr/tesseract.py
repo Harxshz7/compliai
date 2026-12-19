@@ -1,8 +1,9 @@
 """Tesseract OCR for images and PDFs.
 
 PDF pages are rendered to images with PyMuPDF and then sent to Tesseract.
-When the Tesseract binary is not installed, text-based PDFs fall back to their
-embedded text layer; image files still require Tesseract.
+When Tesseract or the PDF renderer is unavailable, text-based PDFs fall back
+to their embedded text layer (extracted with pypdf); image files still
+require Tesseract.
 """
 
 from __future__ import annotations
@@ -52,6 +53,14 @@ class TesseractOcrProvider(OcrProvider):
         pdf_pages: list[bytes] | None = None
         if mime_type == "application/pdf":
             pdf_pages = self._render_pdf_pages(content)
+            if pdf_pages is None:
+                # Renderer unavailable: use the embedded text layer if present.
+                embedded = self._pdf_text_layer(content)
+                if embedded:
+                    return OcrResult(text=embedded, provider="tesseract-pdf-text")
+                raise OcrError(
+                    "Could not render the PDF pages. Install PyMuPDF or use a text PDF."
+                )
             images = [Image.open(io.BytesIO(page)) for page in pdf_pages]
         else:
             try:
@@ -72,8 +81,8 @@ class TesseractOcrProvider(OcrProvider):
         except pytesseract.TesseractNotFoundError:
             if mime_type == "application/pdf":
                 embedded = self._pdf_text_layer(content)
-                if embedded.strip():
-                    return OcrResult(text=embedded.strip(), provider="tesseract-pdf-text")
+                if embedded:
+                    return OcrResult(text=embedded, provider="tesseract-pdf-text")
             raise OcrError(
                 "Tesseract is not installed. Install it or set TESSERACT_CMD."
             )
@@ -86,11 +95,12 @@ class TesseractOcrProvider(OcrProvider):
         return OcrResult(text=text, provider=self.name)
 
     @staticmethod
-    def _render_pdf_pages(content: bytes) -> list[bytes]:
+    def _render_pdf_pages(content: bytes) -> list[bytes] | None:
+        """Return PNG bytes per page, or None when PDF rendering is unavailable."""
         try:
             import pymupdf
-        except ImportError as exc:  # pragma: no cover - dependency is pinned
-            raise OcrError("PyMuPDF is required to read PDF files") from exc
+        except Exception:
+            return None
         try:
             document = pymupdf.open(stream=content, filetype="pdf")
         except Exception as exc:
@@ -103,6 +113,8 @@ class TesseractOcrProvider(OcrProvider):
             for page in document:
                 pixmap = page.get_pixmap(dpi=settings.ocr_dpi)
                 pages.append(pixmap.tobytes("png"))
+        except Exception:
+            return None
         finally:
             document.close()
         if not pages:
@@ -112,14 +124,12 @@ class TesseractOcrProvider(OcrProvider):
     @staticmethod
     def _pdf_text_layer(content: bytes) -> str:
         try:
-            import pymupdf
+            from pypdf import PdfReader
         except ImportError:
             return ""
         try:
-            document = pymupdf.open(stream=content, filetype="pdf")
+            reader = PdfReader(io.BytesIO(content))
+            pages = [(page.extract_text() or "") for page in reader.pages]
         except Exception:
             return ""
-        try:
-            return "\n".join(page.get_text() for page in document)
-        finally:
-            document.close()
+        return "\n".join(pages).strip()

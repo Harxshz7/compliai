@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-import pymupdf
+from fpdf import FPDF
 
 SAMPLES_DIR = Path(__file__).resolve().parent.parent / "samples"
 
@@ -71,29 +71,18 @@ SAMPLES: dict[str, list[str]] = {
     ],
 }
 
-MANIFEST = [
-    {"file": "gst_certificate.pdf", "doc_type": "gst_certificate"},
-    {"file": "pan_card.pdf", "doc_type": "pan"},
-    {"file": "udyam_registration.pdf", "doc_type": "udyam"},
-    {"file": "incorporation_certificate.pdf", "doc_type": "incorporation_certificate"},
-    {"file": "trade_licence.pdf", "doc_type": "trade_licence"},
-]
-
 
 def build_pdf(lines: list[str]) -> bytes:
-    document = pymupdf.open()
-    page = document.new_page(width=595, height=842)
-    y = 72
+    pdf = FPDF(format="A4")
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.add_page()
     for index, line in enumerate(lines):
         if not line:
-            y += 14
+            pdf.ln(6)
             continue
-        font_size = 16 if index == 0 else 11
-        page.insert_text((56, y), line, fontsize=font_size, fontname="helv")
-        y += font_size + 10
-    data = document.tobytes()
-    document.close()
-    return data
+        pdf.set_font("Helvetica", size=16 if index == 0 else 11)
+        pdf.cell(0, 8, text=line, new_x="LMARGIN", new_y="NEXT")
+    return bytes(pdf.output())
 
 
 def main() -> None:

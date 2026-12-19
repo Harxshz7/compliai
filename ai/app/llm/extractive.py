@@ -87,11 +87,10 @@ class ExtractiveProvider(LlmProvider):
     @staticmethod
     def _result(
         fields: dict[str, str | None],
-        strong: set[str],
+        strong: set[str] | None = None,
     ) -> tuple[dict[str, str | None], dict[str, float]]:
         confidence = {
-            name: (0.9 if name in strong else 0.0) if value else 0.0
-            for name, value in fields.items()
+            name: 0.9 if value else 0.0 for name, value in fields.items()
         }
         return fields, confidence
 
@@ -117,9 +116,7 @@ class ExtractiveProvider(LlmProvider):
         fields: dict[str, str | None] = {
             "pan": _regex(text, r"\b([A-Z]{5}\d{4}[A-Z])\b"),
             "name": _label(text, "Name", "Name of Assessee"),
-            "entity_type": _label(text, "Entity Type", "Category", "Status of PAN")
-            if _label(text, "Entity Type", "Category")
-            else _label(text, "Category"),
+            "entity_type": _label(text, "Entity Type", "Category"),
             "date_of_incorporation": _to_iso(
                 _label(
                     text,
