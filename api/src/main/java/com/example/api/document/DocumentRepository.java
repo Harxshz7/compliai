@@ -18,6 +18,9 @@ public interface DocumentRepository extends TenantScopedRepository<Document> {
 
     List<Document> findByTenantIdAndStatusNotOrderByCreatedAtDesc(UUID tenantId, String status);
 
+    List<Document> findByTenantIdAndVerificationStatusAndStatusNotOrderByCreatedAtAsc(
+            UUID tenantId, String verificationStatus, String status);
+
     List<Document> findByTenantIdAndChecklistItemIdAndStatusNotOrderByCreatedAtDesc(
             UUID tenantId, UUID checklistItemId, String status);
 

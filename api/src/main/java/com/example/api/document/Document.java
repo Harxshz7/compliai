@@ -2,6 +2,9 @@ package com.example.api.document;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -13,7 +16,9 @@ import jakarta.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import com.example.api.security.TenantContext;
 
@@ -60,6 +65,35 @@ public class Document {
 
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
+
+    /** PENDING, PROCESSING, VERIFIED, NEEDS_REVIEW, APPROVED or REJECTED. */
+    @Column(name = "verification_status", nullable = false)
+    private String verificationStatus = DocumentVerificationStatus.PENDING;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "extracted_fields", columnDefinition = "jsonb")
+    private Map<String, Object> extractedFields;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private Map<String, Double> confidence;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "verification_reasons", nullable = false, columnDefinition = "jsonb")
+    private List<String> verificationReasons = new ArrayList<>();
+
+    @Column(name = "review_comment")
+    private String reviewComment;
+
+    @Column(name = "reviewed_by")
+    private UUID reviewedBy;
+
+    @Column(name = "reviewed_at")
+    private Instant reviewedAt;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "corrected_fields", columnDefinition = "jsonb")
+    private Map<String, Object> correctedFields;
 
     @Column(nullable = false)
     private Integer version = 1;
@@ -158,6 +192,70 @@ public class Document {
 
     public void setExpiryDate(LocalDate expiryDate) {
         this.expiryDate = expiryDate;
+    }
+
+    public String getVerificationStatus() {
+        return verificationStatus;
+    }
+
+    public void setVerificationStatus(String verificationStatus) {
+        this.verificationStatus = verificationStatus;
+    }
+
+    public Map<String, Object> getExtractedFields() {
+        return extractedFields;
+    }
+
+    public void setExtractedFields(Map<String, Object> extractedFields) {
+        this.extractedFields = extractedFields;
+    }
+
+    public Map<String, Double> getConfidence() {
+        return confidence;
+    }
+
+    public void setConfidence(Map<String, Double> confidence) {
+        this.confidence = confidence;
+    }
+
+    public List<String> getVerificationReasons() {
+        return verificationReasons;
+    }
+
+    public void setVerificationReasons(List<String> verificationReasons) {
+        this.verificationReasons = verificationReasons == null ? new ArrayList<>() : verificationReasons;
+    }
+
+    public String getReviewComment() {
+        return reviewComment;
+    }
+
+    public void setReviewComment(String reviewComment) {
+        this.reviewComment = reviewComment;
+    }
+
+    public UUID getReviewedBy() {
+        return reviewedBy;
+    }
+
+    public void setReviewedBy(UUID reviewedBy) {
+        this.reviewedBy = reviewedBy;
+    }
+
+    public Instant getReviewedAt() {
+        return reviewedAt;
+    }
+
+    public void setReviewedAt(Instant reviewedAt) {
+        this.reviewedAt = reviewedAt;
+    }
+
+    public Map<String, Object> getCorrectedFields() {
+        return correctedFields;
+    }
+
+    public void setCorrectedFields(Map<String, Object> correctedFields) {
+        this.correctedFields = correctedFields;
     }
 
     public Integer getVersion() {
