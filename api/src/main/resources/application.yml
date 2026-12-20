@@ -24,6 +24,12 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:redis}
+      timeout: ${REDIS_TIMEOUT:PT2S}
   servlet:
     multipart:
       # Document uploads: 10 MB per file (enforced again in the service).
@@ -52,6 +58,16 @@ app:
     secret-key: ${MINIO_ROOT_PASSWORD:minioadmin}
     # Lifetime of a signed download URL.
     presign-ttl: ${S3_PRESIGN_TTL:PT5M}
+  ai:
+    base-url: ${AI_BASE_URL:http://localhost:8000}
+    timeout: ${AI_TIMEOUT:PT75S}
+  verification:
+    confidence-threshold: ${VERIFICATION_CONFIDENCE_THRESHOLD:0.85}
+  extraction:
+    queue-key: ${EXTRACTION_QUEUE_KEY:documents:extraction:queue}
+    worker-enabled: ${EXTRACTION_WORKER_ENABLED:true}
+    worker-delay-ms: ${EXTRACTION_WORKER_DELAY_MS:2000}
+    batch-size: ${EXTRACTION_WORKER_BATCH_SIZE:10}
 
 management:
   endpoints:

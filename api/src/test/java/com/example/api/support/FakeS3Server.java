@@ -86,7 +86,7 @@ public final class FakeS3Server {
                             contentType == null ? "application/octet-stream" : contentType,
                             encryption));
                     putCount.incrementAndGet();
-                    exchange.getResponseHeaders().set("ETag", "\"fake-etag\"");
+                    exchange.getResponseHeaders().set("ETag", "\"" + md5Hex(body) + "\"");
                     exchange.sendResponseHeaders(200, -1);
                 }
                 case "GET" -> {
@@ -96,7 +96,7 @@ public final class FakeS3Server {
                         return;
                     }
                     exchange.getResponseHeaders().set("Content-Type", stored.contentType());
-                    exchange.getResponseHeaders().set("ETag", "\"fake-etag\"");
+                    exchange.getResponseHeaders().set("ETag", "\"" + md5Hex(stored.data()) + "\"");
                     exchange.sendResponseHeaders(200, stored.data().length);
                     exchange.getResponseBody().write(stored.data());
                 }
@@ -107,7 +107,7 @@ public final class FakeS3Server {
                         return;
                     }
                     exchange.getResponseHeaders().set("Content-Type", stored.contentType());
-                    exchange.getResponseHeaders().set("ETag", "\"fake-etag\"");
+                    exchange.getResponseHeaders().set("ETag", "\"" + md5Hex(stored.data()) + "\"");
                     exchange.getResponseHeaders().set("Content-Length",
                             String.valueOf(stored.data().length));
                     exchange.sendResponseHeaders(200, -1);
@@ -122,6 +122,15 @@ public final class FakeS3Server {
             exchange.sendResponseHeaders(500, -1);
         } finally {
             exchange.close();
+        }
+    }
+
+    private static String md5Hex(byte[] data) {
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("MD5");
+            return java.util.HexFormat.of().formatHex(digest.digest(data));
+        } catch (java.security.NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("MD5 is not available", ex);
         }
     }
 
