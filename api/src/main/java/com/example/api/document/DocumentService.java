@@ -12,14 +12,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.api.audit.AuditService;
 import com.example.api.checklist.ChecklistItemNotFoundException;
 import com.example.api.checklist.ChecklistItemRepository;
+import com.example.api.extraction.ExtractionJob;
+import com.example.api.extraction.ExtractionJobQueue;
 import com.example.api.security.AuthenticatedUser;
 
 /**
@@ -36,6 +42,8 @@ import com.example.api.security.AuthenticatedUser;
 @Service
 public class DocumentService {
 
+    private static final Logger log = LoggerFactory.getLogger(DocumentService.class);
+
     static final long MAX_BYTES = 10L * 1024 * 1024;
 
     private static final Map<String, String> ALLOWED_MIME = Map.of(
@@ -47,15 +55,18 @@ public class DocumentService {
     private final ChecklistItemRepository checklistItemRepository;
     private final DocumentStorage documentStorage;
     private final AuditService auditService;
+    private final ExtractionJobQueue extractionJobQueue;
 
     public DocumentService(DocumentRepository documentRepository,
             ChecklistItemRepository checklistItemRepository,
             DocumentStorage documentStorage,
-            AuditService auditService) {
+            AuditService auditService,
+            ExtractionJobQueue extractionJobQueue) {
         this.documentRepository = documentRepository;
         this.checklistItemRepository = checklistItemRepository;
         this.documentStorage = documentStorage;
         this.auditService = auditService;
+        this.extractionJobQueue = extractionJobQueue;
     }
 
     public record UploadOutcome(DocumentResponse document, boolean created) {
@@ -121,6 +132,9 @@ public class DocumentService {
             details.put("deduped", true);
             auditService.record(tenantId, actor.userId(), "DOCUMENT_UPLOADED",
                     "document", existing.getId(), details);
+            if (DocumentVerificationStatus.PENDING.equals(existing.getVerificationStatus())) {
+                enqueueAfterCommit(existing.getTenantId(), existing.getId());
+            }
             return new UploadOutcome(DocumentResponse.from(existing), false);
         }
 
@@ -164,6 +178,7 @@ public class DocumentService {
         auditService.record(tenantId, actor.userId(), "DOCUMENT_UPLOADED",
                 "document", saved.getId(), details);
 
+        enqueueAfterCommit(tenantId, saved.getId());
         return new UploadOutcome(DocumentResponse.from(saved), true);
     }
 
@@ -301,6 +316,28 @@ public class DocumentService {
         details.put("version", document.getVersion());
         auditService.record(tenantId, actor.userId(), "DOCUMENT_DELETED",
                 "document", document.getId(), details);
+    }
+
+    /** Enqueues extraction only after the upload transaction commits. */
+    private void enqueueAfterCommit(UUID tenantId, UUID documentId) {
+        Runnable submit = () -> {
+            try {
+                extractionJobQueue.enqueue(new ExtractionJob(documentId, tenantId));
+            } catch (RuntimeException ex) {
+                log.warn("Could not enqueue extraction for document {}: {}",
+                        documentId, ex.getMessage());
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    submit.run();
+                }
+            });
+        } else {
+            submit.run();
+        }
     }
 
     /** Tenant-scoped lookup via the repository's default findById override. */
