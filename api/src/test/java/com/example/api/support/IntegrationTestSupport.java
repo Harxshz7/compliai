@@ -112,6 +112,8 @@ public abstract class IntegrationTestSupport {
         registry.add("app.s3.access-key", () -> "test-access");
         registry.add("app.s3.secret-key", () -> "test-secret");
         registry.add("app.s3.presign-ttl", () -> "PT5M");
+        // Redis is mocked or unused in these tests; the worker is driven directly.
+        registry.add("app.extraction.worker-enabled", () -> "false");
     }
 
     protected static FakeS3Server fakeS3() {
