@@ -119,6 +119,18 @@ services:
       AUTH_RATE_LIMIT_MAX_REQUESTS: ${AUTH_RATE_LIMIT_MAX_REQUESTS:-20}
       AUTH_RATE_LIMIT_WINDOW: ${AUTH_RATE_LIMIT_WINDOW:-PT1M}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      MINIO_BUCKET: ${MINIO_BUCKET:-uploads}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      AI_BASE_URL: ${AI_BASE_URL:-http://ai:8000}
+      VERIFICATION_CONFIDENCE_THRESHOLD: ${VERIFICATION_CONFIDENCE_THRESHOLD:-0.85}
+      EXTRACTION_WORKER_ENABLED: ${EXTRACTION_WORKER_ENABLED:-true}
+      EXTRACTION_WORKER_DELAY_MS: ${EXTRACTION_WORKER_DELAY_MS:-2000}
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:
@@ -126,6 +138,10 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      minio:
+        condition: service_healthy
+      ai:
+        condition: service_started
 
   ai:
     build:
