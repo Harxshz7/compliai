@@ -63,6 +63,8 @@ app:
     timeout: ${AI_TIMEOUT:PT75S}
   verification:
     confidence-threshold: ${VERIFICATION_CONFIDENCE_THRESHOLD:0.85}
+  workflow:
+    sla-check-interval-ms: ${WORKFLOW_SLA_CHECK_INTERVAL_MS:60000}
   extraction:
     queue-key: ${EXTRACTION_QUEUE_KEY:documents:extraction:queue}
     worker-enabled: ${EXTRACTION_WORKER_ENABLED:true}
