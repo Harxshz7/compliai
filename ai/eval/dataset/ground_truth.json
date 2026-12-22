@@ -1,0 +1,61 @@
+{
+  "gst_certificate.pdf": {
+    "doc_type": "gst_certificate",
+    "fields": {
+      "gstin": "27AAPFU0939F1ZV",
+      "legal_name": "Acme Precision Industries Private Limited",
+      "trade_name": "Acme Precision",
+      "registration_date": "2019-04-01",
+      "address": "Plot 42, MIDC Industrial Area, Pune, Maharashtra 411019",
+      "state": "Maharashtra",
+      "status": "Active"
+    }
+  },
+  "pan_card.pdf": {
+    "doc_type": "pan",
+    "fields": {
+      "pan": "AABCA1234C",
+      "name": "ACME PRECISION INDUSTRIES PRIVATE LIMITED",
+      "entity_type": "Company",
+      "date_of_incorporation": "2015-05-12",
+      "status": "Active"
+    }
+  },
+  "udyam_registration.pdf": {
+    "doc_type": "udyam",
+    "fields": {
+      "udyam_number": "UDYAM-MH-01-1234567",
+      "enterprise_name": "Acme Precision Industries Private Limited",
+      "owner_name": "Rajesh Kumar Sharma",
+      "enterprise_type": "Micro",
+      "sector": "Manufacturing",
+      "registration_date": "2020-06-15",
+      "district": "Pune",
+      "state": "Maharashtra"
+    }
+  },
+  "incorporation_certificate.pdf": {
+    "doc_type": "incorporation_certificate",
+    "fields": {
+      "cin": "U29253MH2015PTC123456",
+      "company_name": "Acme Precision Industries Private Limited",
+      "incorporation_date": "2015-05-12",
+      "registered_office": "Plot 42, MIDC Industrial Area, Pune, Maharashtra 411019",
+      "state": "Maharashtra",
+      "company_type": "Private Limited Company"
+    }
+  },
+  "trade_licence.pdf": {
+    "doc_type": "trade_licence",
+    "fields": {
+      "licence_number": "PMC/TL/2021/04567",
+      "business_name": "Acme Precision Industries Private Limited",
+      "trade_name": "Acme Precision",
+      "issuing_authority": "Pune Municipal Corporation",
+      "issue_date": "2021-01-10",
+      "expiry_date": "2026-12-31",
+      "address": "Plot 42, MIDC Industrial Area, Pune, Maharashtra 411019",
+      "status": "Active"
+    }
+  }
+}
