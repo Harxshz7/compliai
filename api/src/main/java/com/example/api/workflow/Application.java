@@ -38,6 +38,9 @@ public class Application {
     @Column(name = "business_id")
     private UUID businessId;
 
+    @Column(name = "checklist_item_id")
+    private UUID checklistItemId;
+
     @Column(nullable = false)
     private String title;
 
@@ -94,6 +97,14 @@ public class Application {
 
     public void setBusinessId(UUID businessId) {
         this.businessId = businessId;
+    }
+
+    public UUID getChecklistItemId() {
+        return checklistItemId;
+    }
+
+    public void setChecklistItemId(UUID checklistItemId) {
+        this.checklistItemId = checklistItemId;
     }
 
     public String getTitle() {
