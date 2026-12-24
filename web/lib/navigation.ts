@@ -1,5 +1,6 @@
 import {
   Building2,
+  ClipboardCheck,
   ClipboardList,
   FileBarChart,
   FolderOpen,
@@ -41,6 +42,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Documents",
     icon: FolderOpen,
     roles: ["BUSINESS_OWNER", "ADMIN"],
+  },
+  {
+    href: "/dashboard/applications",
+    label: "Applications",
+    icon: ClipboardCheck,
+    roles: null,
   },
   {
     href: "/dashboard/compliance",

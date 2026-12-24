@@ -1,16 +1,22 @@
 import type {
+  Application,
+  ApplicationDetail,
+  ApplicationMessage,
   Business,
   BusinessInput,
   BusinessOptions,
   Checklist,
   ChecklistItem,
   ChecklistItemUpdate,
+  CreateFromChecklistItemInput,
   DocumentDownload,
   DocumentUploadInput,
   LoginInput,
   RegisterInput,
+  TimelineEntry,
   TokenResponse,
   User,
+  ValidationReport,
   VaultDocument,
 } from "@/lib/api/types";
 import {
@@ -271,6 +277,54 @@ export const checklistApi = {
     return apiFetch<ChecklistItem>(`/checklist-items/${itemId}`, {
       method: "PATCH",
       body: JSON.stringify(input),
+    });
+  },
+};
+
+export const applicationsApi = {
+  list(): Promise<Application[]> {
+    return apiFetch<Application[]>("/applications");
+  },
+
+  detail(id: string): Promise<ApplicationDetail> {
+    return apiFetch<ApplicationDetail>(`/applications/${id}/detail`);
+  },
+
+  createFromChecklistItem(
+    input: CreateFromChecklistItemInput,
+  ): Promise<ApplicationDetail> {
+    return apiFetch<ApplicationDetail>("/applications/from-checklist-item", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  validationReport(id: string): Promise<ValidationReport> {
+    return apiFetch<ValidationReport>(`/applications/${id}/validation-report`);
+  },
+
+  submit(id: string, comment?: string): Promise<Application> {
+    return apiFetch<Application>(`/applications/${id}/submit`, {
+      method: "POST",
+      body: JSON.stringify(comment ? { comment } : {}),
+    });
+  },
+
+  timeline(id: string): Promise<TimelineEntry[]> {
+    return apiFetch<TimelineEntry[]>(`/applications/${id}/timeline`);
+  },
+
+  addComment(id: string, body: string): Promise<ApplicationMessage> {
+    return apiFetch<ApplicationMessage>(`/applications/${id}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ body }),
+    });
+  },
+
+  respondToQuery(id: string, body: string): Promise<ApplicationMessage> {
+    return apiFetch<ApplicationMessage>(`/applications/${id}/query-responses`, {
+      method: "POST",
+      body: JSON.stringify({ body }),
     });
   },
 };

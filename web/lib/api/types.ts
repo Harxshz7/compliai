@@ -106,6 +106,114 @@ export type VaultDocument = {
   version: number;
   createdAt: string;
   updatedAt: string;
+  verificationStatus?: string;
+  extractedFields?: Record<string, unknown> | null;
+  confidence?: Record<string, number> | null;
+  verificationReasons?: string[];
+  reviewComment?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  correctedFields?: Record<string, unknown> | null;
+};
+
+export type Application = {
+  id: string;
+  tenantId: string;
+  workflowCode: string;
+  businessId: string | null;
+  checklistItemId: string | null;
+  title: string;
+  state: string;
+  stateName: string;
+  terminal: boolean;
+  stateEnteredAt: string;
+  slaDueAt: string | null;
+  slaOverdue: boolean;
+  slaBreachedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ApplicationAttachment = {
+  id: string;
+  documentId: string;
+  type: string;
+  filename: string;
+  mime: string;
+  verificationStatus: string;
+  version: number;
+  expiryDate: string | null;
+  attachedAt: string;
+  autoAttached: boolean;
+};
+
+export type ApplicationDetail = {
+  application: Application;
+  businessName: string | null;
+  checklistItemTitle: string | null;
+  checklistItemRuleCode: string | null;
+  requiredDocuments: string[];
+  attachedDocuments: ApplicationAttachment[];
+};
+
+export type ValidationCheck = {
+  code: string;
+  label: string;
+  passed: boolean;
+  message: string;
+};
+
+export type DocumentSummary = {
+  id: string;
+  filename: string;
+  type: string;
+  verificationStatus: string;
+};
+
+export type RequirementStatus = {
+  checklistItemId: string;
+  title: string | null;
+  ruleCode: string | null;
+  requiredDocuments: string[];
+  satisfied: boolean;
+  verifiedDocuments: DocumentSummary[];
+};
+
+export type ValidationReport = {
+  applicationId: string;
+  state: string;
+  ready: boolean;
+  canSubmit: boolean;
+  generatedAt: string;
+  checks: ValidationCheck[];
+  requirements: RequirementStatus[];
+};
+
+export type TimelineEntry = {
+  id: string;
+  type: string;
+  at: string;
+  actorUserId: string | null;
+  actorName: string | null;
+  fromState: string | null;
+  toState: string | null;
+  transition: string | null;
+  eventType: string | null;
+  body: string | null;
+};
+
+export type ApplicationMessage = {
+  id: string;
+  kind: string;
+  body: string;
+  authorUserId: string | null;
+  authorName: string | null;
+  createdAt: string;
+};
+
+export type CreateFromChecklistItemInput = {
+  checklistItemId: string;
+  title?: string;
 };
 
 export type DocumentDownload = {
@@ -133,3 +241,4 @@ export type RegisterInput = {
   email: string;
   password: string;
 };
+
