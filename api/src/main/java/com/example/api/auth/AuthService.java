@@ -203,7 +203,8 @@ public class AuthService {
     }
 
     private static UserResponse toResponse(AppUser user, List<String> roles) {
-        return new UserResponse(user.getId(), user.getTenantId(), user.getEmail(), user.getFullName(), roles);
+        return new UserResponse(user.getId(), user.getTenantId(), user.getEmail(),
+                user.getFullName(), roles, user.getDepartment());
     }
 
     private static String normalizeEmail(String email) {

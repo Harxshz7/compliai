@@ -8,5 +8,6 @@ public record UserResponse(
         UUID tenantId,
         String email,
         String fullName,
-        List<String> roles) {
+        List<String> roles,
+        String department) {
 }

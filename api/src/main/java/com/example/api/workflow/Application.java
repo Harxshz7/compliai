@@ -56,6 +56,17 @@ public class Application {
     @Column(name = "sla_breached_at")
     private Instant slaBreachedAt;
 
+    /** Review department code; null until derived from the checklist rule. */
+    @Column
+    private String department;
+
+    /** Officer this application is assigned to, set by a department head. */
+    @Column(name = "assigned_officer_id")
+    private UUID assignedOfficerId;
+
+    @Column(name = "assigned_at")
+    private Instant assignedAt;
+
     @Column(name = "created_by")
     private UUID createdBy;
 
@@ -145,6 +156,30 @@ public class Application {
 
     public void setSlaBreachedAt(Instant slaBreachedAt) {
         this.slaBreachedAt = slaBreachedAt;
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
+    public UUID getAssignedOfficerId() {
+        return assignedOfficerId;
+    }
+
+    public void setAssignedOfficerId(UUID assignedOfficerId) {
+        this.assignedOfficerId = assignedOfficerId;
+    }
+
+    public Instant getAssignedAt() {
+        return assignedAt;
+    }
+
+    public void setAssignedAt(Instant assignedAt) {
+        this.assignedAt = assignedAt;
     }
 
     public UUID getCreatedBy() {
