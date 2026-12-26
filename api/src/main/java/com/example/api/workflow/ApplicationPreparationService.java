@@ -145,8 +145,10 @@ public class ApplicationPreparationService {
                 .orElseThrow(() -> new ApplicationNotFoundException(created.id()));
         application.setChecklistItemId(item.getId());
         if (rule != null) {
-            Department.forRuleCode(rule.getCode())
-                    .ifPresent(department -> application.setDepartment(department.code()));
+            Optional<Department> department = Department.forRuleCode(rule.getCode());
+            if (department.isPresent()) {
+                application.setDepartment(department.get().code());
+            }
         }
         application = applicationRepository.saveAndFlush(application);
 
