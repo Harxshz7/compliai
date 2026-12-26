@@ -2,6 +2,9 @@ import type {
   Application,
   ApplicationDetail,
   ApplicationMessage,
+  Assignee,
+  BulkAssignInput,
+  BulkAssignResult,
   Business,
   BusinessInput,
   BusinessOptions,
@@ -9,10 +12,17 @@ import type {
   ChecklistItem,
   ChecklistItemUpdate,
   CreateFromChecklistItemInput,
+  CreateStaffInput,
+  DepartmentOption,
   DocumentDownload,
   DocumentUploadInput,
   LoginInput,
+  OfficerActionInput,
+  OfficerQueueItem,
+  OfficerReview,
+  ReasonTemplate,
   RegisterInput,
+  StaffUser,
   TimelineEntry,
   TokenResponse,
   User,
@@ -326,6 +336,55 @@ export const applicationsApi = {
       method: "POST",
       body: JSON.stringify({ body }),
     });
+  },
+};
+
+export const officerApi = {
+  queue(): Promise<OfficerQueueItem[]> {
+    return apiFetch<OfficerQueueItem[]>("/officer/queue");
+  },
+
+  review(id: string): Promise<OfficerReview> {
+    return apiFetch<OfficerReview>(`/officer/applications/${id}/review`);
+  },
+
+  act(id: string, input: OfficerActionInput): Promise<Application> {
+    return apiFetch<Application>(`/officer/applications/${id}/actions`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  assignees(): Promise<Assignee[]> {
+    return apiFetch<Assignee[]>("/officer/assignees");
+  },
+
+  bulkAssign(input: BulkAssignInput): Promise<BulkAssignResult> {
+    return apiFetch<BulkAssignResult>("/officer/applications/bulk-assign", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  reasonTemplates(): Promise<ReasonTemplate[]> {
+    return apiFetch<ReasonTemplate[]>("/officer/reason-templates");
+  },
+};
+
+export const staffApi = {
+  list(): Promise<StaffUser[]> {
+    return apiFetch<StaffUser[]>("/staff");
+  },
+
+  create(input: CreateStaffInput): Promise<StaffUser> {
+    return apiFetch<StaffUser>("/staff", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  departments(): Promise<DepartmentOption[]> {
+    return apiFetch<DepartmentOption[]>("/departments");
   },
 };
 

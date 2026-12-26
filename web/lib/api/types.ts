@@ -4,6 +4,7 @@ export type User = {
   email: string;
   fullName: string;
   roles: string[];
+  department?: string | null;
 };
 
 export type TokenResponse = {
@@ -130,6 +131,9 @@ export type Application = {
   slaDueAt: string | null;
   slaOverdue: boolean;
   slaBreachedAt: string | null;
+  department?: string | null;
+  assignedOfficerId?: string | null;
+  assignedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -228,6 +232,117 @@ export type DocumentUploadInput = {
   type: string;
   checklistItemId?: string | null;
   expiryDate?: string | null;
+};
+
+export type OfficerQueueItem = {
+  id: string;
+  title: string;
+  businessName: string | null;
+  department: string | null;
+  departmentLabel: string;
+  checklistItemTitle: string | null;
+  state: string;
+  stateName: string;
+  stateEnteredAt: string;
+  slaDueAt: string | null;
+  slaOverdue: boolean;
+  minutesRemaining: number | null;
+  assignedOfficerId: string | null;
+  assignedOfficerName: string | null;
+  assignedAt: string | null;
+  documentCount: number;
+  updatedAt: string;
+};
+
+export type OfficerDocument = {
+  id: string;
+  documentId: string;
+  type: string;
+  filename: string;
+  mime: string;
+  verificationStatus: string;
+  version: number;
+  expiryDate: string | null;
+  autoAttached: boolean;
+  previewUrl: string | null;
+  previewExpiresAt: string | null;
+  extractedFields: Record<string, unknown> | null;
+  correctedFields: Record<string, unknown> | null;
+  confidence: Record<string, number> | null;
+  verificationReasons: string[];
+  reviewComment: string | null;
+};
+
+export type OfficerReview = {
+  application: Application;
+  businessName: string | null;
+  businessSector: string | null;
+  businessGstin: string | null;
+  businessPan: string | null;
+  businessState: string | null;
+  businessDistrict: string | null;
+  checklistItemTitle: string | null;
+  checklistItemRuleCode: string | null;
+  requiredDocuments: string[];
+  documents: OfficerDocument[];
+  timeline: TimelineEntry[];
+  availableActions: string[];
+};
+
+export type OfficerAction = "START_REVIEW" | "APPROVE" | "REJECT" | "RAISE_QUERY";
+
+export type OfficerActionInput = {
+  action: OfficerAction;
+  reasonCode?: string | null;
+  comment?: string | null;
+};
+
+export type ReasonTemplate = {
+  code: string;
+  label: string;
+  text: string;
+};
+
+export type Assignee = {
+  id: string;
+  fullName: string;
+  email: string;
+  department: string | null;
+  departmentLabel: string;
+};
+
+export type BulkAssignInput = {
+  applicationIds: string[];
+  officerId: string;
+};
+
+export type BulkAssignResult = {
+  assignedCount: number;
+  officerId: string;
+  officerName: string;
+  applicationIds: string[];
+};
+
+export type DepartmentOption = {
+  code: string;
+  label: string;
+};
+
+export type StaffUser = {
+  id: string;
+  email: string;
+  fullName: string;
+  roles: string[];
+  department: string | null;
+  status: string;
+};
+
+export type CreateStaffInput = {
+  email: string;
+  fullName: string;
+  password: string;
+  role: string;
+  department?: string | null;
 };
 
 export type LoginInput = {
