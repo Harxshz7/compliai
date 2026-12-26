@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.api.audit.AuditService;
 import com.example.api.business.BusinessNotFoundException;
 import com.example.api.business.BusinessRepository;
+import com.example.api.department.DepartmentAccess;
 import com.example.api.security.AuthenticatedUser;
 
 /**
@@ -40,6 +41,7 @@ public class WorkflowEngine {
     private final AuditService auditService;
     private final ApplicationEventPublisher eventPublisher;
     private final WorkflowGuardRegistry guardRegistry;
+    private final DepartmentAccess departmentAccess;
     private final Clock clock;
 
     public WorkflowEngine(WorkflowConfigService configService,
@@ -48,6 +50,7 @@ public class WorkflowEngine {
             AuditService auditService,
             ApplicationEventPublisher eventPublisher,
             WorkflowGuardRegistry guardRegistry,
+            DepartmentAccess departmentAccess,
             Clock clock) {
         this.configService = configService;
         this.applicationRepository = applicationRepository;
@@ -55,6 +58,7 @@ public class WorkflowEngine {
         this.auditService = auditService;
         this.eventPublisher = eventPublisher;
         this.guardRegistry = guardRegistry;
+        this.departmentAccess = departmentAccess;
         this.clock = clock;
     }
 
@@ -117,6 +121,9 @@ public class WorkflowEngine {
         Application application = applicationRepository
                 .findByIdAndTenantId(applicationId, actor.tenantId())
                 .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
+        if (!departmentAccess.canAct(actor, application)) {
+            throw new ApplicationNotFoundException(applicationId);
+        }
 
         String normalizedTarget = targetStateCode == null
                 ? ""
@@ -183,6 +190,9 @@ public class WorkflowEngine {
         List<ApplicationResponse> responses = new ArrayList<>();
         for (Application application : applicationRepository
                 .findByTenantIdOrderByCreatedAtDesc(actor.tenantId())) {
+            if (!departmentAccess.canView(actor, application)) {
+                continue;
+            }
             WorkflowGraph graph = graphs.computeIfAbsent(application.getWorkflowDefinitionId(),
                     configService::loadById);
             WorkflowState state = graph.requireState(application.getCurrentStateId());
@@ -196,6 +206,9 @@ public class WorkflowEngine {
         Application application = applicationRepository
                 .findByIdAndTenantId(applicationId, actor.tenantId())
                 .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
+        if (!departmentAccess.canView(actor, application)) {
+            throw new ApplicationNotFoundException(applicationId);
+        }
         WorkflowGraph graph = configService.loadById(application.getWorkflowDefinitionId());
         WorkflowState state = graph.requireState(application.getCurrentStateId());
         return ApplicationResponse.from(application, graph, state, clock.instant());

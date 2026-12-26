@@ -29,6 +29,8 @@ import com.example.api.checklist.ChecklistItemNotFoundException;
 import com.example.api.checklist.ChecklistItemRepository;
 import com.example.api.checklist.ChecklistNotFoundException;
 import com.example.api.checklist.ChecklistRepository;
+import com.example.api.department.Department;
+import com.example.api.department.DepartmentAccess;
 import com.example.api.document.Document;
 import com.example.api.document.DocumentRepository;
 import com.example.api.document.DocumentStatus;
@@ -73,6 +75,7 @@ public class ApplicationPreparationService {
     private final RuleRepository ruleRepository;
     private final DocumentRepository documentRepository;
     private final AppUserRepository appUserRepository;
+    private final DepartmentAccess departmentAccess;
     private final ObjectMapper objectMapper;
     private final Clock clock;
 
@@ -90,6 +93,7 @@ public class ApplicationPreparationService {
             RuleRepository ruleRepository,
             DocumentRepository documentRepository,
             AppUserRepository appUserRepository,
+            DepartmentAccess departmentAccess,
             ObjectMapper objectMapper,
             Clock clock) {
         this.workflowEngine = workflowEngine;
@@ -106,6 +110,7 @@ public class ApplicationPreparationService {
         this.ruleRepository = ruleRepository;
         this.documentRepository = documentRepository;
         this.appUserRepository = appUserRepository;
+        this.departmentAccess = departmentAccess;
         this.objectMapper = objectMapper;
         this.clock = clock;
     }
@@ -139,6 +144,10 @@ public class ApplicationPreparationService {
         Application application = applicationRepository.findByIdAndTenantId(created.id(), tenantId)
                 .orElseThrow(() -> new ApplicationNotFoundException(created.id()));
         application.setChecklistItemId(item.getId());
+        if (rule != null) {
+            Department.forRuleCode(rule.getCode())
+                    .ifPresent(department -> application.setDepartment(department.code()));
+        }
         application = applicationRepository.saveAndFlush(application);
 
         int attachedCount = attachVerifiedDocuments(application, item);
@@ -541,8 +550,13 @@ public class ApplicationPreparationService {
     }
 
     private Application requireVisible(AuthenticatedUser actor, UUID applicationId) {
-        return applicationRepository.findByIdAndTenantId(applicationId, actor.tenantId())
+        Application application = applicationRepository
+                .findByIdAndTenantId(applicationId, actor.tenantId())
                 .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
+        if (!departmentAccess.canView(actor, application)) {
+            throw new ApplicationNotFoundException(applicationId);
+        }
+        return application;
     }
 
     private String userName(UUID tenantId, UUID userId) {

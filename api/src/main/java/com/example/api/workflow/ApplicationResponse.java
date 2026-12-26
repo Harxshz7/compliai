@@ -18,6 +18,9 @@ public record ApplicationResponse(
         Instant slaDueAt,
         boolean slaOverdue,
         Instant slaBreachedAt,
+        String department,
+        UUID assignedOfficerId,
+        Instant assignedAt,
         Instant createdAt,
         Instant updatedAt) {
 
@@ -40,6 +43,9 @@ public record ApplicationResponse(
                 application.getSlaDueAt(),
                 overdue,
                 application.getSlaBreachedAt(),
+                application.getDepartment(),
+                application.getAssignedOfficerId(),
+                application.getAssignedAt(),
                 application.getCreatedAt(),
                 application.getUpdatedAt());
     }
