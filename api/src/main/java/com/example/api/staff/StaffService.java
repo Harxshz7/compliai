@@ -3,7 +3,6 @@ package com.example.api.staff;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -111,13 +110,5 @@ public class StaffService {
     private static StaffUserResponse toResponse(AppUser user, List<String> roles) {
         return new StaffUserResponse(user.getId(), user.getEmail(), user.getFullName(),
                 roles, user.getDepartment(), user.getStatus());
-    }
-
-    /** Used by the officer dashboard to resolve assignee names. */
-    @Transactional(readOnly = true)
-    public UUID userIdByEmail(UUID tenantId, String email) {
-        return appUserRepository.findByTenantIdAndEmail(tenantId, email)
-                .map(AppUser::getId)
-                .orElse(null);
     }
 }
