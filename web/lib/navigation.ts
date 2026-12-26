@@ -4,9 +4,11 @@ import {
   ClipboardList,
   FileBarChart,
   FolderOpen,
+  Inbox,
   LayoutDashboard,
   Settings,
   ShieldCheck,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -50,6 +52,12 @@ export const NAV_ITEMS: NavItem[] = [
     roles: null,
   },
   {
+    href: "/dashboard/officer",
+    label: "Officer queue",
+    icon: Inbox,
+    roles: ["OFFICER", "DEPT_HEAD", "ADMIN"],
+  },
+  {
     href: "/dashboard/compliance",
     label: "Compliance",
     icon: ShieldCheck,
@@ -60,6 +68,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Reports",
     icon: FileBarChart,
     roles: ["OFFICER", "DEPT_HEAD", "ADMIN"],
+  },
+  {
+    href: "/dashboard/staff",
+    label: "Staff",
+    icon: Users,
+    roles: ["ADMIN"],
   },
   {
     href: "/dashboard/settings",
