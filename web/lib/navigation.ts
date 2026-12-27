@@ -73,7 +73,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/dashboard/staff",
     label: "Staff",
     icon: Users,
-    roles: ["ADMIN"],
+    roles: ["BUSINESS_OWNER", "ADMIN"],
   },
   {
     href: "/dashboard/settings",
