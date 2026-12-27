@@ -47,7 +47,7 @@ public class StaffService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('BUSINESS_OWNER', 'ADMIN')")
     @Transactional(readOnly = true)
     public List<StaffUserResponse> list(AuthenticatedUser actor) {
         List<StaffUserResponse> staff = new ArrayList<>();
@@ -58,7 +58,7 @@ public class StaffService {
         return staff;
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('BUSINESS_OWNER', 'ADMIN')")
     @Transactional
     public StaffUserResponse create(AuthenticatedUser actor, CreateStaffRequest request) {
         String roleCode = request.role().trim().toUpperCase(Locale.ROOT);
