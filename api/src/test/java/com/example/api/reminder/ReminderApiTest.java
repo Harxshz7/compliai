@@ -188,7 +188,7 @@ class ReminderApiTest extends IntegrationTestSupport {
     private List<Integer> leadTimes(JsonNode reminders) {
         List<Integer> days = new ArrayList<>();
         reminders.forEach(reminder -> days.add(reminder.get("daysBefore").asInt()));
-        days.sort(Integer::compareTo);
+        days.sort(java.util.Comparator.reverseOrder());
         return days;
     }
 
