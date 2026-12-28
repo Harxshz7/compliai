@@ -94,6 +94,7 @@ public final class ReminderIcal {
         }
     }
 
+    /** Escapes a text value for an iCal property. */
     static String escape(String value) {
         return value == null ? "" : value.replace("\\", "\\\\")
                 .replace(";", "\\;")
