@@ -14,7 +14,4 @@ public interface ReminderRepository extends TenantScopedRepository<Reminder> {
             UUID tenantId, LocalDate from, LocalDate to);
 
     List<Reminder> findByTenantIdAndSourceTypeAndSourceId(UUID tenantId, String sourceType, UUID sourceId);
-
-    boolean existsByTenantIdAndSourceTypeAndSourceIdAndDueDateAndDaysBefore(
-            UUID tenantId, String sourceType, UUID sourceId, LocalDate dueDate, Integer daysBefore);
 }
