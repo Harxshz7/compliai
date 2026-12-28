@@ -8,4 +8,6 @@ import com.example.api.tenant.TenantScopedRepository;
 public interface ChecklistItemRepository extends TenantScopedRepository<ChecklistItem> {
 
     List<ChecklistItem> findByChecklistId(UUID checklistId);
+
+    List<ChecklistItem> findByTenantId(UUID tenantId);
 }
