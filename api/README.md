@@ -128,6 +128,29 @@ tenant's rows. Because Hibernate does not apply filters to by-id loads,
 `TenantScopedRepository.findById` also requires a tenant context and adds the
 predicate explicitly.
 
+## Reminders and calendar
+
+The `reminder` package plans due dates and renewals in **Asia/Kolkata**:
+
+- Rule validity: an open checklist item's `due_date` (computed from the day
+  the item was created plus the rule's `due_days` when it is missing).
+- Document expiry: an ACTIVE document's `expiry_date` is its renewal date.
+
+Each source gets reminders at **30, 15, 7 and 1 days** before the date, but
+only when the reminder date is today or later in Asia/Kolkata. Rows live in
+`reminders` and are unique on tenant, source, due date and lead time, so a
+repeat run never adds a duplicate. A closed checklist item or a document that
+is no longer ACTIVE loses its reminders.
+
+`ReminderScheduler` runs daily at midnight Asia/Kolkata (`REMINDERS_CRON`).
+
+| Endpoint | Roles | Purpose |
+| -------- | ----- | ------- |
+| `GET /reminders?from=&to=` | `BUSINESS_OWNER`, `ADMIN` | Reminders between two `remind_on` dates |
+| `POST /reminders/run` | `BUSINESS_OWNER`, `ADMIN` | Plan the current tenant now |
+| `GET /calendar/events?from=&to=` | `BUSINESS_OWNER`, `ADMIN` | Due dates and renewals with a status (`OVERDUE`, `DUE_TODAY`, `DUE_SOON`, `UPCOMING`, `COMPLETED`) |
+| `GET /calendar.ics?from=&to=` | `BUSINESS_OWNER`, `ADMIN` | iCal export of the same events |
+
 ## Tests
 
 ```bash
