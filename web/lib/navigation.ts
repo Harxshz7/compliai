@@ -1,5 +1,6 @@
 import {
   Building2,
+  CalendarDays,
   ClipboardCheck,
   ClipboardList,
   FileBarChart,
@@ -43,6 +44,12 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/dashboard/documents",
     label: "Documents",
     icon: FolderOpen,
+    roles: ["BUSINESS_OWNER", "ADMIN"],
+  },
+  {
+    href: "/dashboard/calendar",
+    label: "Calendar",
+    icon: CalendarDays,
     roles: ["BUSINESS_OWNER", "ADMIN"],
   },
   {
