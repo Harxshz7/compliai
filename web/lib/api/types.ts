@@ -345,6 +345,48 @@ export type CreateStaffInput = {
   department?: string | null;
 };
 
+export type ReminderSourceType = "RULE_DUE" | "DOCUMENT_EXPIRY";
+
+export type ReminderStatus =
+  | "OVERDUE"
+  | "DUE_TODAY"
+  | "DUE_SOON"
+  | "UPCOMING";
+
+export type CalendarEventStatus = ReminderStatus | "COMPLETED";
+
+export type Reminder = {
+  id: string;
+  sourceType: ReminderSourceType;
+  sourceId: string;
+  businessId: string | null;
+  title: string;
+  dueDate: string;
+  remindOn: string;
+  daysBefore: number;
+  status: ReminderStatus;
+};
+
+export type CalendarEvent = {
+  id: string;
+  kind: ReminderSourceType;
+  sourceId: string;
+  businessId: string | null;
+  businessName: string | null;
+  title: string;
+  date: string;
+  status: CalendarEventStatus;
+  daysUntil: number;
+};
+
+export type ReminderRunResult = {
+  tenantId: string;
+  asOf: string;
+  sources: number;
+  created: number;
+  removed: number;
+};
+
 export type LoginInput = {
   email: string;
   password: string;

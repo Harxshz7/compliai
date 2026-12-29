@@ -8,6 +8,7 @@ import type {
   Business,
   BusinessInput,
   BusinessOptions,
+  CalendarEvent,
   Checklist,
   ChecklistItem,
   ChecklistItemUpdate,
@@ -22,6 +23,8 @@ import type {
   OfficerReview,
   ReasonTemplate,
   RegisterInput,
+  Reminder,
+  ReminderRunResult,
   StaffUser,
   TimelineEntry,
   TokenResponse,
@@ -209,6 +212,45 @@ export function errorMessage(error: unknown): string {
   return "Something went wrong. Please try again.";
 }
 
+async function apiFetchText(
+  path: string,
+  init: RequestInit = {},
+  retryOnUnauthorized = true,
+): Promise<string> {
+  const headers = new Headers(init.headers);
+  const accessToken = readCookie(ACCESS_TOKEN_COOKIE);
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "Cannot reach the API. Is it running?");
+  }
+
+  if (response.status === 401 && retryOnUnauthorized) {
+    if (await refreshAccessToken()) {
+      return apiFetchText(path, init, false);
+    }
+    clearTokens();
+    throw new ApiError(
+      401,
+      "Your session has expired. Please sign in again.",
+    );
+  }
+
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+  return response.text();
+}
+
 export const authApi = {
   register(input: RegisterInput): Promise<TokenResponse> {
     return apiFetch<TokenResponse>(
@@ -385,6 +427,30 @@ export const staffApi = {
 
   departments(): Promise<DepartmentOption[]> {
     return apiFetch<DepartmentOption[]>("/departments");
+  },
+};
+
+export const remindersApi = {
+  list(from: string, to: string): Promise<Reminder[]> {
+    return apiFetch<Reminder[]>(
+      `/reminders?${new URLSearchParams({ from, to }).toString()}`,
+    );
+  },
+
+  run(): Promise<ReminderRunResult> {
+    return apiFetch<ReminderRunResult>("/reminders/run", { method: "POST" });
+  },
+
+  events(from: string, to: string): Promise<CalendarEvent[]> {
+    return apiFetch<CalendarEvent[]>(
+      `/calendar/events?${new URLSearchParams({ from, to }).toString()}`,
+    );
+  },
+
+  ical(from: string, to: string): Promise<string> {
+    return apiFetchText(
+      `/calendar.ics?${new URLSearchParams({ from, to }).toString()}`,
+    );
   },
 };
 
