@@ -35,6 +35,17 @@ spring:
       # Document uploads: 10 MB per file (enforced again in the service).
       max-file-size: 10MB
       max-request-size: 11MB
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+  thymeleaf:
+    check-template-location: true
 
 app:
   cors:
@@ -73,6 +84,23 @@ app:
     worker-enabled: ${EXTRACTION_WORKER_ENABLED:true}
     worker-delay-ms: ${EXTRACTION_WORKER_DELAY_MS:2000}
     batch-size: ${EXTRACTION_WORKER_BATCH_SIZE:10}
+  notifications:
+    # Links in emails (unsubscribe, application) point at this base URL.
+    public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+    email:
+      from: ${SMTP_FROM:no-reply@example.test}
+    dispatch-interval-ms: ${NOTIFICATION_DISPATCH_INTERVAL_MS:2000}
+    max-attempts: ${NOTIFICATION_MAX_ATTEMPTS:5}
+    retry:
+      base-delay: ${NOTIFICATION_RETRY_BASE_DELAY:PT30S}
+      max-delay: ${NOTIFICATION_RETRY_MAX_DELAY:PT1H}
+    whatsapp:
+      # Meta Cloud API adapter; off unless explicitly enabled.
+      enabled: ${WHATSAPP_ENABLED:false}
+      access-token: ${WHATSAPP_ACCESS_TOKEN:}
+      phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+      api-version: ${WHATSAPP_API_VERSION:v20.0}
+      base-url: ${WHATSAPP_BASE_URL:https://graph.facebook.com}
 
 management:
   endpoints:
