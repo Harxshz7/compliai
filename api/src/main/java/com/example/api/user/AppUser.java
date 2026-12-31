@@ -55,6 +55,10 @@ public class AppUser {
     @Column
     private String department;
 
+    /** E.164 phone number for the WhatsApp notification channel. */
+    @Column
+    private String phone;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -117,6 +121,14 @@ public class AppUser {
 
     public void setDepartment(String department) {
         this.department = department;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public Instant getCreatedAt() {
