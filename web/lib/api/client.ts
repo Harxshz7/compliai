@@ -18,6 +18,7 @@ import type {
   DocumentDownload,
   DocumentUploadInput,
   LoginInput,
+  NotificationItem,
   OfficerActionInput,
   OfficerQueueItem,
   OfficerReview,
@@ -250,6 +251,20 @@ async function apiFetchText(
   }
   return response.text();
 }
+
+export const notificationsApi = {
+  list(): Promise<NotificationItem[]> {
+    return apiFetch<NotificationItem[]>("/notifications");
+  },
+
+  markRead(id: string): Promise<void> {
+    return apiFetch<void>(`/notifications/${id}/read`, { method: "POST" });
+  },
+
+  markAllRead(): Promise<void> {
+    return apiFetch<void>("/notifications/read-all", { method: "POST" });
+  },
+};
 
 export const authApi = {
   register(input: RegisterInput): Promise<TokenResponse> {

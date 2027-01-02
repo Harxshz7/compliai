@@ -387,6 +387,38 @@ export type ReminderRunResult = {
   removed: number;
 };
 
+export type NotificationDeliveryStatus =
+  | "PENDING"
+  | "SENT"
+  | "RETRYING"
+  | "FAILED"
+  | "SKIPPED";
+
+export type NotificationDelivery = {
+  id: string;
+  channel: "EMAIL" | "WHATSAPP" | "IN_APP";
+  status: NotificationDeliveryStatus;
+  attempts: number;
+  maxAttempts: number;
+  nextAttemptAt: string | null;
+  lastAttemptAt: string | null;
+  sentAt: string | null;
+  lastError: string | null;
+  providerMessageId: string | null;
+};
+
+export type NotificationItem = {
+  id: string;
+  eventType: "REMINDER" | "STATUS_CHANGE" | "QUERY_RAISED";
+  subject: string;
+  body: string;
+  linkPath: string | null;
+  read: boolean;
+  readAt: string | null;
+  createdAt: string;
+  deliveries: NotificationDelivery[];
+};
+
 export type LoginInput = {
   email: string;
   password: string;
