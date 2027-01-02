@@ -49,7 +49,7 @@ public class EmailNotificationChannel implements NotificationChannel {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper =
-                    new MimeMessageHelper(mimeMessage, true, StandardCharsets.UTF_8.name());
+                    new MimeMessageHelper(mimeMessage, StandardCharsets.UTF_8.name());
             helper.setFrom(from);
             helper.setTo(message.recipientEmail());
             helper.setSubject(message.subject());

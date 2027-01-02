@@ -38,6 +38,14 @@ public class UnsubscribeService {
                 + "&eventType=" + eventType.name();
     }
 
+    private UnsubscribeToken createToken(UUID tenantId, UUID userId) {
+        byte[] bytes = new byte[24];
+        random.nextBytes(bytes);
+        tokenRepository.insertIfAbsent(HexFormat.of().formatHex(bytes), tenantId, userId);
+        return tokenRepository.findByUserIdAndTenantId(userId, tenantId)
+                .orElseThrow(() -> new IllegalStateException("Could not create unsubscribe token"));
+    }
+
     /**
      * Applies an unsubscribe link. Returns the affected user id, or empty when
      * the token is unknown.
@@ -87,13 +95,4 @@ public class UnsubscribeService {
         preferenceRepository.save(preference);
     }
 
-    private UnsubscribeToken createToken(UUID tenantId, UUID userId) {
-        byte[] bytes = new byte[24];
-        random.nextBytes(bytes);
-        UnsubscribeToken token = new UnsubscribeToken();
-        token.setToken(HexFormat.of().formatHex(bytes));
-        token.setTenantId(tenantId);
-        token.setUserId(userId);
-        return tokenRepository.save(token);
-    }
 }
