@@ -27,6 +27,10 @@ public class NotificationChannelRegistry {
     }
 
     public boolean isEnabled(NotificationChannelType type) {
+        // The in-app inbox is stored in the database and needs no transport.
+        if (type == NotificationChannelType.IN_APP) {
+            return true;
+        }
         return active(type).isPresent();
     }
 

@@ -73,10 +73,6 @@ public class NotificationService {
                 if (!channelRegistry.isEnabled(channel)) {
                     continue;
                 }
-                if (request.eventType() == NotificationEventType.REMINDER
-                        && channel == NotificationChannelType.WHATSAPP) {
-                    // Reminders are planned in bulk; keep WhatsApp opt-in only.
-                }
                 if (preferenceService.isEnabled(
                         request.tenantId(), userId, request.eventType(), channel)) {
                     channels.add(channel);
