@@ -3,6 +3,7 @@
 import { AlertTriangle, Loader2, LogOut, RefreshCw } from "lucide-react";
 
 import { useSession } from "@/components/auth/session-provider";
+import { NotificationBell } from "@/components/dashboard/notification-bell";
 import { MobileNav, Sidebar } from "@/components/dashboard/sidebar";
 import { Button } from "@/components/ui/button";
 
@@ -25,10 +26,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 {user.email}
               </p>
             </div>
-            <Button variant="outline" size="sm" onClick={() => void signOut()}>
-              <LogOut className="mr-1.5 h-4 w-4" />
-              Sign out
-            </Button>
+            <div className="flex items-center gap-2">
+              <NotificationBell />
+              <Button variant="outline" size="sm" onClick={() => void signOut()}>
+                <LogOut className="mr-1.5 h-4 w-4" />
+                Sign out
+              </Button>
+            </div>
           </header>
           <MobileNav user={user} />
           <main className="flex-1 px-4 py-8 md:px-8">{children}</main>
