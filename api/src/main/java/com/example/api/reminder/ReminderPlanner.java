@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,6 +62,7 @@ public class ReminderPlanner {
     private final DocumentRepository documentRepository;
     private final RuleRepository ruleRepository;
     private final ReminderRepository reminderRepository;
+    private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
     public ReminderPlanner(BusinessRepository businessRepository,
@@ -69,6 +71,7 @@ public class ReminderPlanner {
             DocumentRepository documentRepository,
             RuleRepository ruleRepository,
             ReminderRepository reminderRepository,
+            ApplicationEventPublisher eventPublisher,
             Clock clock) {
         this.businessRepository = businessRepository;
         this.checklistRepository = checklistRepository;
@@ -76,6 +79,7 @@ public class ReminderPlanner {
         this.documentRepository = documentRepository;
         this.ruleRepository = ruleRepository;
         this.reminderRepository = reminderRepository;
+        this.eventPublisher = eventPublisher;
         this.clock = clock;
     }
 
@@ -215,6 +219,19 @@ public class ReminderPlanner {
                 created++;
             }
         }
+
+        List<RemindersDueEvent.DueReminder> dueToday = reminderRepository
+                .findByTenantIdAndRemindOnBetweenOrderByRemindOnAscDueDateAsc(tenantId, today, today)
+                .stream()
+                .map(reminder -> new RemindersDueEvent.DueReminder(
+                        reminder.getId(),
+                        reminder.getTitle(),
+                        reminder.getDueDate(),
+                        reminder.getDaysBefore(),
+                        reminder.getSourceType(),
+                        reminder.getBusinessId()))
+                .toList();
+        eventPublisher.publishEvent(new RemindersDueEvent(tenantId, today, dueToday));
 
         return new ReminderRunResponse(tenantId, today, sources, created, removed);
     }
