@@ -58,6 +58,17 @@ make up
 | `AUTH_RATE_LIMIT_MAX_REQUESTS` | `20` | `/auth/*` requests per client per window |
 | `CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated browser origins allowed to call the API |
 | `AUTH_RATE_LIMIT_WINDOW` | `PT1M` | Rate-limit window |
+| `SMTP_HOST` | `localhost` | SMTP host (`mailpit` inside Compose) |
+| `SMTP_PORT` | `1025` | SMTP port |
+| `SMTP_FROM` | `no-reply@example.test` | From address for notification emails |
+| `PUBLIC_BASE_URL` | `http://localhost:8080` | Base URL used in email links (application, unsubscribe) |
+| `NOTIFICATION_DISPATCH_INTERVAL_MS` | `2000` | Delivery worker poll interval |
+| `NOTIFICATION_MAX_ATTEMPTS` | `5` | Max send attempts before a delivery is FAILED |
+| `NOTIFICATION_RETRY_BASE_DELAY` | `PT30S` | First retry delay; doubles per attempt |
+| `NOTIFICATION_RETRY_MAX_DELAY` | `PT1H` | Retry backoff cap |
+| `WHATSAPP_ENABLED` | `false` | Feature flag for the WhatsApp Cloud API channel |
+| `WHATSAPP_ACCESS_TOKEN` | empty | Meta Cloud API access token |
+| `WHATSAPP_PHONE_NUMBER_ID` | empty | Meta Cloud API phone-number id |
 
 Additional Spring settings can be supplied as `SPRING_*` environment variables,
 for example `SPRING_PROFILES_ACTIVE=prod`.
@@ -150,6 +161,45 @@ is no longer ACTIVE loses its reminders.
 | `POST /reminders/run` | `BUSINESS_OWNER`, `ADMIN` | Plan the current tenant now |
 | `GET /calendar/events?from=&to=` | `BUSINESS_OWNER`, `ADMIN` | Due dates and renewals with a status (`OVERDUE`, `DUE_TODAY`, `DUE_SOON`, `UPCOMING`, `COMPLETED`) |
 | `GET /calendar.ics?from=&to=` | `BUSINESS_OWNER`, `ADMIN` | iCal export of the same events |
+
+## Notifications
+
+The `notification` package sends one notification per recipient and stores a
+delivery row per channel. Channels implement `NotificationChannel`:
+
+- **EMAIL** — SMTP via `JavaMailSender`; HTML templates live in
+  `src/main/resources/templates/notifications/email`. In Docker, Mailpit
+  captures mail at http://localhost:8025.
+- **WHATSAPP** — Meta Cloud API adapter, only registered when
+  `WHATSAPP_ENABLED=true`; otherwise WhatsApp deliveries are marked `SKIPPED`.
+- **IN_APP** — the notification row itself, shown by the bell in the web header.
+
+Domain events create notifications:
+
+- `ReminderPlanner` publishes the reminders due today after each run
+  (`POST /reminders/run` or the daily scheduler).
+- `WorkflowEngine` transitions publish `WorkflowTransitionEvent`; moves to
+  `QUERY_RAISED` use the `QUERY_RAISED` event type and other moves use
+  `STATUS_CHANGE`. The application creator is notified.
+
+`NotificationDispatcher` polls due deliveries, retries failures with
+exponential backoff, and records `attempts`, `lastError`, `sentAt` and
+`providerMessageId`. Every email carries an unsubscribe link (and RFC 8058
+one-click headers) that turns EMAIL off for that event type.
+
+| Method | Path | Notes |
+| ------ | ---- | ----- |
+| GET | `/notifications` | Caller's in-app inbox with per-channel delivery status |
+| GET | `/notifications/unread-count` | `{"count": n}` for the bell badge |
+| POST | `/notifications/{id}/read` | Marks one notification read (204) |
+| POST | `/notifications/read-all` | Marks all read (204) |
+| GET | `/notifications/preferences` | Per-event/per-channel switches and phone |
+| PUT | `/notifications/preferences` | Update switches and optional `phone` |
+| GET | `/notifications/deliveries` | `ADMIN`: delivery log for the tenant |
+| GET/POST | `/notifications/unsubscribe` | Public token link from email |
+
+Defaults enable EMAIL and IN_APP for every event type; WHATSAPP is off until
+the user enables it and the feature flag is on.
 
 ## Tests
 
